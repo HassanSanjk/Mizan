@@ -1,0 +1,29 @@
+{
+  "fictional": true,
+  "name": "Al Noor Trading & Distribution",
+  "industry": "Wholesale and Distribution",
+  "country": "United Arab Emirates",
+  "city": "Dubai",
+  "branches": 3,
+  "employees": 185,
+  "years": 12,
+  "annualRevenueAED": 45000000,
+  "model": "B2B",
+  "structure": "Functional",
+  "objective": "Improve delivery reliability and protect operating margin",
+  "challenge": "Employee turnover, manual inventory and reliance on key staff",
+  "ratings": [
+    [4, 2, 5, 4, 4, 4, 4, 5],
+    [4, 2, 3, 3, 2, 2, 3, 2],
+    [5, 5, 4, 5, 4, 4, 5, 5],
+    [2, 4, 3, 3, 4, 4, 4, 3, 3],
+    [4, 3, 4, 3, 4, 4, 3, 4],
+    [2, 2, 3, 4, 3, 4, 3, 3, 3],
+    [2, 4, 4, 3, 3, 3, 4, 3, 3],
+    [4, 3, 4, 4, 4, 4, 4, 4],
+    [2, 3, 3, 4, 3, 3, 3, 4, 2],
+    [4, 3, 4, 5, 4, 4, 4, 4],
+    [4, 4, 4, 4, 3, 4, 4, 5],
+    [2, 3, 3, 4, 3, 4, 3, 3, 2]
+  ]
+}

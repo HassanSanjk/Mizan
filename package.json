@@ -1,0 +1,31 @@
+{
+  "name": "mizan-assessment",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:static": "node build.mjs --static",
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "node server.mjs",
+    "test": "node test.mjs",
+    "dev": "npm run build && npm start",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "engines": {
+    "node": ">=22.14"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3",
+    "esbuild": "0.25.12",
+    "pdfjs-dist": "5.6.205",
+    "playwright": "1.56.1"
+  }
+}

@@ -1,0 +1,584 @@
+import { useState, useEffect } from 'react'
+import {
+  type Assessment,
+  analyze,
+  val,
+  summary,
+  band,
+  modes,
+  finding,
+  milestone,
+  phases,
+  taskKey,
+} from './engine'
+import { Bar } from './charts'
+import { levels, effort } from './catalog'
+import { Brand, Dialog, Icon, LangButton, Method, saveFile, useLang } from './ui'
+import { Nav, navigation } from './home'
+import { Charts } from './charts'
+import { Consultant, askServer } from './consultant'
+import { DepartmentList, Detail, Lists, Swot, Heatmap, Roadmap, type Data } from './insights'
+import { EvidenceView } from './evidence'
+
+function Report({ data, text, source }: { data: Data; text: string; source: string }) {
+  const { t } = useLang(),
+    { a, s } = data,
+    p = a.profile
+  function download() {
+    const copy = document.querySelector('.paper')!.cloneNode(true) as HTMLElement
+    copy.querySelectorAll('button,input').forEach((b) => b.remove())
+    const html =
+      '<!doctype html><html dir="' +
+      document.dir +
+      '" lang="' +
+      document.documentElement.lang +
+      '"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mizan AI</title><style>' +
+      document.querySelector('style')!.textContent +
+      ' body{padding:3vw} .paper{max-width:920px;margin:auto}</style>' +
+      copy.outerHTML +
+      '</html>'
+    saveFile('Mizan-Executive-Report.html', html, 'text/html')
+  }
+  return (
+    <>
+      <div className="between noPrint reportButtons">
+        <button className="btn" onClick={download}>
+          <Icon name="Download" />
+          {t('Download HTML|تحميل HTML')}
+        </button>
+        <button className="btn primary" onClick={() => window.print()}>
+          <Icon name="Printer" />
+          {t('Print or save PDF|طباعة أو حفظ PDF')}
+        </button>
+      </div>
+      <div className="paper card">
+        <div className="reportHead">
+          <Brand />
+          <span>{t('01   /   Overview|٠١   /   نظرة عامة')}</span>
+        </div>
+        <h2>{t('Executive assessment report|تقرير التقييم التنفيذي')}</h2>
+        <h3>
+          <bdi>{p.name}</bdi> · {p.country}
+        </h3>
+        <p>
+          {t(p.industry)} · {p.employees} {t('employees|موظفًا')} ·{' '}
+          {p.revenue.startsWith('AED') ? p.revenue : t(p.revenue)} · {t(modes[a.mode])}
+        </p>
+        {(a.demo || a.files.some((f) => f.sample && f.use)) && (
+          <p className="accent">
+            {t('Contains fictional demonstration data.|يشمل بيانات عرض افتراضية.')}
+          </p>
+        )}
+        <div className="reportStats">
+          <div>
+            {t('Maturity|النضج')}
+            <b>{val(s.score)}/100</b>
+            {t(levels[band(s.score)])}
+          </div>
+          <div>
+            {t('Coverage|التغطية')}
+            <b>{s.coverage}%</b>
+            {s.rated}/{s.ids.length} {t('rated|مقيّم')}
+          </div>
+          <div>
+            {t('Evidence confidence|الثقة بالأدلة')}
+            <b>{s.confidence === null ? '—' : s.confidence + '%'}</b>
+            {s.backed}/{s.rated} {t('supported|مدعوم')}
+          </div>
+        </div>
+        <h3>
+          {t('Executive summary|الملخص التنفيذي')} · {source}
+        </h3>
+        <p>{text}</p>
+        <div className="reportRow">
+          <b>{t('Department|القسم')}</b>
+          <b>{t('Score|الدرجة')}</b>
+          <b>{t('Risk|المخاطر')}</b>
+          <b>{t('Rated|المقيّم')}</b>
+        </div>
+        {s.rows.map((r) => (
+          <div key={r.d} className="reportRow">
+            <span>{t(r.name)}</span>
+            <div className="inline">
+              <b>{val(r.score)}</b>
+              <Bar r={r} />
+            </div>
+            <span>{r.risk ? r.risk + '/25' : '—'}</span>
+            <span>
+              {r.rated.length}/{r.items.length}
+            </span>
+          </div>
+        ))}
+        <p className="reportFoot">
+          {t(
+            'Each assessed department has equal weight. Missing ratings are excluded. Risk combines the impact of disruption with the weakest rated practice. A discrepancy takes priority for investigation.|تتساوى أوزان الأقسام المقيمة وتُستبعد الإجابات الناقصة. تجمع المخاطر بين الأثر وأدنى تقييم. للتعارض أولوية في المراجعة.',
+          )}
+        </p>
+        <div className="reportHead nextPage">
+          <Brand />
+          <span>{t('02   /   Findings|٠٢   /   النتائج')}</span>
+        </div>
+        <h2>{t('Key findings and sources|أهم النتائج والمصادر')}</h2>
+        {!s.gaps.length && (
+          <p>
+            {t(
+              'No rated gaps to prioritize under the current rules.|لا توجد فجوات مقيمة تستوجب الأولوية وفق القواعد الحالية.',
+            )}
+          </p>
+        )}
+        {s.gaps.slice(0, 5).map((r) => (
+          <article className="reportFinding" key={r.d}>
+            <div className="between">
+              <b>{t(r.name)}</b>
+              <span>
+                {t('Risk|المخاطر')} {r.risk}/25
+              </span>
+            </div>
+            <p>{finding(r, t)}</p>
+            {r.weakest.evidence.length > 0 && (
+              <small>
+                {r.weakest.evidence
+                  .map((e) => e.file + ' #' + e.line + ' · ' + t(e.label) + ' ' + e.value + '%')
+                  .join(', ')}
+              </small>
+            )}
+            <p>
+              {t('Expected impact|الأثر المتوقع')} · {t(r.outcome)}
+            </p>
+          </article>
+        ))}
+        <h3>{t('Strong practices|الممارسات القوية')}</h3>
+        {s.strengths.slice(0, 5).map((x) => (
+          <p key={x.item.id}>
+            {t(x.item.question)} · {x.item.rating}/5
+          </p>
+        ))}
+        <h3>{t('Method|المنهجية')}</h3>
+        <p>
+          {t(
+            'The overall score averages assessed department means. Each practice contributes (rating − 1) × 25. A dash means Not Assessed. Evidence confidence counts ratings supported by a matched metric. Diagnostic use only. No certification or industry comparison.|النتيجة العامة هي متوسط الأقسام المقيمة. نقاط الممارسة (التقييم − ١) × ٢٥. الشرطة تعني لم يُقيّم. الثقة هي نسبة التقييمات المدعومة بمؤشر مطابق. للاستخدام التشخيصي فقط دون اعتماد أو مقارنة قطاعية.',
+          )}
+        </p>
+        {s.gaps.length > 0 && (
+          <>
+            <div className="reportHead nextPage">
+              <Brand />
+              <span>{t('03   /   Roadmap|٠٣   /   خطة التحسين')}</span>
+            </div>
+            <h2>{t('90-day improvement roadmap|خطة التحسين خلال ٩٠ يومًا')}</h2>
+            <p>
+              {t(
+                'Review these proposed assignments with the department leads. Track progress at each checkpoint.|راجع المسؤوليات المقترحة مع مديري الأقسام وتابع التقدم في كل مرحلة.',
+              )}
+            </p>
+            {s.gaps.slice(0, 5).map((r, i) => (
+              <article key={r.d} className="printTask">
+                <div className="between">
+                  <b>
+                    {i + 1}. {t(r.short)} · {t(r.owner)}
+                  </b>
+                  <small>
+                    {t('Effort|الجهد')} · {t(effort[r.effort])}
+                  </small>
+                </div>
+                {phases.map((l, k) => (
+                  <div key={k}>
+                    <strong>{t(l)}</strong>
+                    <span>
+                      {a.done[taskKey(r, k)] ? t('Completed · |مكتمل · ') : ''}
+                      {milestone(r, k, t)}
+                    </span>
+                  </div>
+                ))}
+              </article>
+            ))}
+          </>
+        )}
+      </div>
+    </>
+  )
+}
+
+export function Dashboard({
+  a,
+  update,
+  home,
+  initial,
+  reset,
+  edit,
+}: {
+  a: Assessment
+  update: Data['update']
+  home: () => void
+  initial: [number, number?]
+  reset: () => void
+  edit: () => void
+}) {
+  const { t, ar } = useLang()
+  const [page, setPage] = useState(initial[0]),
+    [department, setDepartment] = useState(initial[1])
+  const [modal, setModal] = useState(''),
+    [live, setLive] = useState(false),
+    [busy, setBusy] = useState(false)
+  const [ai, setAi] = useState({ key: '', text: '' }),
+    [failure, setFailure] = useState(false)
+  const s = analyze(a),
+    p = a.profile
+  const select = (d: number) => setDepartment(d)
+  const r = s.rows.find((x) => x.d === department)
+  const data = { a, s, update, select }
+  const key = JSON.stringify([ar, a.answers, a.files, p, a.scope, a.mode])
+  const generated = ai.key === key
+  const text = generated ? ai.text : summary(a, s, t)
+  const source = generated ? 'OpenAI' : t('Simulated AI|محاكاة الذكاء الاصطناعي')
+  const title = page === 0 ? t('Executive dashboard|لوحة القيادة التنفيذية') : t(navigation[page][0])
+  const first = s.gaps[0]
+  function go(i: number) {
+    setPage(i)
+    setModal('')
+    setDepartment(undefined)
+    window.scrollTo(0, 0)
+  }
+  useEffect(() => {
+    document.title = title + ' · Mizan AI'
+    document.querySelector<HTMLElement>('.dash h1')?.focus({ preventScroll: true })
+  }, [title])
+  useEffect(() => {
+    if (!document.querySelector('meta[name="mizan-static"]') && location.protocol.startsWith('http'))
+      fetch('/api/consult')
+        .then((r) => r.json())
+        .then((json) => setLive(!!json.available))
+        .catch(() => {})
+  }, [])
+  async function generate() {
+    setBusy(true)
+    setFailure(false)
+    try {
+      const text = await askServer(
+        'Write a brief executive summary with a priority, supporting evidence and recommendation.',
+        a,
+        s,
+        t,
+        ar,
+      )
+      setAi({ key, text })
+    } catch {
+      setFailure(true)
+    }
+    setBusy(false)
+  }
+  const actions = (
+    <>
+      <button onClick={() => setModal('method')}>
+        <Icon name="BookOpen" />
+        {t('Methodology|المنهجية')}
+      </button>
+      <button onClick={() => setModal('reset')}>
+        <Icon name={a.demo ? 'RotateCcw' : 'Trash2'} />
+        {t(a.demo ? 'Reset demo|إعادة ضبط العرض' : 'Delete assessment|حذف التقييم')}
+      </button>
+      <button onClick={home}>
+        <Icon name="LogOut" />
+        {t('Back to home|العودة للرئيسية')}
+      </button>
+    </>
+  )
+  const insight = (
+    <section className="card summary">
+      <div className="between">
+        <h2 className="inline">
+          <Icon name="Sparkles" size={21} />
+          {t('Executive summary|الملخص التنفيذي')}
+        </h2>
+        <span className="badge green">{source}</span>
+      </div>
+      <p>{text}</p>
+      <div className="inline wrap">
+        {first && (
+          <button className="link" onClick={() => select(first.d)}>
+            {t(
+              first.conflict
+                ? 'Review discrepancy|مراجعة التعارض'
+                : 'Review top finding|مراجعة أهم نتيجة',
+            )}
+            <Icon name="ArrowRight" size={16} className="dir" />
+          </button>
+        )}
+        <button className="link" onClick={() => go(7)}>
+          {t('Ask Mizan|اسأل ميزان')}
+          <Icon name="MessageCircle" size={16} />
+        </button>
+      </div>
+      {live && (
+        <div className="small muted">
+          <button className="link" onClick={generate} disabled={busy}>
+            {busy ? t('Generating…|جارٍ الإنشاء…') : t('Generate with OpenAI|إنشاء عبر OpenAI')}
+          </button>{' '}
+          ·{' '}
+          {t(
+            'Sends company context and assessment metrics to OpenAI.|يرسل بيانات المؤسسة ومقاييس التقييم إلى OpenAI.',
+          )}
+        </div>
+      )}
+      {failure && (
+        <p role="alert">
+          {t(
+            'Unable to generate a new summary. Check the server connection and retry.|تعذر إنشاء ملخص جديد. تحقق من اتصال الخادم وأعد المحاولة.',
+          )}
+        </p>
+      )}
+    </section>
+  )
+  return (
+    <div className="dash">
+      <a className="skip" href="#content">
+        {t('Skip to content|تخطي إلى المحتوى')}
+      </a>
+      <aside className="sidebar">
+        <Brand home={home} />
+        <Nav page={page} go={go} />
+        <div className="sideActions">{actions}</div>
+      </aside>
+      <main className="workspace" id="content">
+        <div className="appHeader between">
+          <div className="inline">
+            <button
+              className="menuBtn iconBtn"
+              aria-label={t('Open navigation|فتح القائمة')}
+              onClick={() => setModal('menu')}
+            >
+              <Icon name="Menu" />
+            </button>
+            <span className="tile">
+              <Icon name="Building2" />
+            </span>
+            <bdi>{p.name}</bdi>
+            {a.demo && <span className="badge green">{t('Fictional demo|عرض افتراضي')}</span>}
+          </div>
+          <div className="inline">
+            <LangButton />
+            <button
+              className="avatar"
+              onClick={() => setModal('profile')}
+              aria-label={t('Company profile|ملف المؤسسة')}
+              title={t('Company profile|ملف المؤسسة')}
+            >
+              {p.name
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((x) => x[0])
+                .join('')
+                .toUpperCase()}
+            </button>
+          </div>
+        </div>
+        <div className="dashBody">
+          <div className="between pageTitle">
+            <div>
+              <h1 tabIndex={-1}>{title}</h1>
+              <p>
+                {t(modes[a.mode])} · {t(p.industry)} · {p.country}
+              </p>
+            </div>
+            {page !== 6 && (
+              <button className="btn compact" onClick={() => go(6)}>
+                <Icon name="Download" size={16} />
+                {t('Export report|تصدير التقرير')}
+              </button>
+            )}
+          </div>
+          {!a.demo && a.files.some((f) => f.sample && f.use) && (
+            <div className="notice warning">
+              {t(
+                'This assessment uses fictional sample evidence.|يستخدم هذا التقييم أدلة تجريبية خيالية.',
+              )}
+            </div>
+          )}
+          {page === 0 && (
+            <>
+              <Charts s={s} select={select} all={() => go(1)} method={() => setModal('method')} />
+              <section className="card stats">
+                {[
+                  [
+                    t('Completion|الإكمال'),
+                    s.completed + '/' + s.ids.length,
+                    t('questions answered|إجابات مسجلة'),
+                    Math.round((s.completed / s.ids.length) * 100),
+                  ],
+                  [
+                    t('Coverage|التغطية'),
+                    s.coverage + '%',
+                    s.rated + ' ' + t('rated practices|ممارسة مقيّمة'),
+                    s.coverage,
+                  ],
+                  [
+                    t('Evidence confidence|الثقة بالأدلة'),
+                    s.confidence === null ? '—' : s.confidence + '%',
+                    s.backed + '/' + s.rated + ' ' + t('supported|مدعومة'),
+                    s.confidence ?? 0,
+                  ],
+                ].map(([label, n, note, progress]) => (
+                  <button key={label} onClick={() => setModal('method')}>
+                    <span>{label}</span>
+                    <bdi>{n}</bdi>
+                    <span className="progress">
+                      <i style={{ transform: 'scaleX(' + Number(progress) / 100 + ')' }} />
+                    </span>
+                    <small>{note}</small>
+                  </button>
+                ))}
+              </section>
+              {insight}
+              <Lists {...data} />
+              <div className="pair">
+                <Heatmap {...data} />
+                <Swot s={s} />
+              </div>
+              <section className="card">
+                <div className="between">
+                  <h2>{t('Improvement opportunities|فرص التحسين')}</h2>
+                  <button className="link" onClick={() => go(3)}>
+                    {t('View 90-day plan|عرض خطة ٩٠ يومًا')}
+                    <Icon name="ArrowRight" className="dir" size={16} />
+                  </button>
+                </div>
+                {s.gaps.slice(0, 3).map((r) => (
+                  <button className="rowButton" key={r.d} onClick={() => select(r.d)}>
+                    <Icon name={r.icon} />
+                    <span>
+                      {t(r.owner)} · {t(r.outcome)}
+                    </span>
+                    <Icon name="ChevronRight" className="dir" />
+                  </button>
+                ))}
+              </section>
+            </>
+          )}
+          {page === 1 && <DepartmentList {...data} />}
+          {page === 2 && (
+            <>
+              {insight}
+              <Lists {...data} />
+              <div className="pair">
+                <Heatmap {...data} />
+                <Swot s={s} />
+              </div>
+            </>
+          )}
+          {page === 3 && <Roadmap {...data} />}
+          {page === 4 && (
+            <section className="card">
+              <EvidenceView a={a} update={update} open={select} />
+            </section>
+          )}
+          {page === 5 && (
+            <>
+              <section className="card between">
+                <div>
+                  <h2>
+                    {s.rated} / {s.ids.length} {t('practices rated|ممارسة مقيّمة')}
+                  </h2>
+                  <p>
+                    {t(
+                      'Select any department to edit individual ratings.|اختر قسمًا لتعديل التقييمات الفردية.',
+                    )}
+                  </p>
+                </div>
+                <button className="btn" onClick={a.demo ? () => setModal('profile') : edit}>
+                  <Icon name="Pencil" size={16} />
+                  {t(a.demo ? 'View company|عرض المؤسسة' : 'Edit assessment|تعديل التقييم')}
+                </button>
+              </section>
+              <DepartmentList {...data} />
+            </>
+          )}
+          {page === 6 && <Report data={data} text={text} source={source} />}
+          {page === 7 && <Consultant a={a} s={s} live={live} />}
+        </div>
+      </main>
+      {r && (
+        <Dialog wide title={t(r.name)} close={() => setDepartment(undefined)}>
+          <Detail r={r} a={a} update={update} plan={() => go(3)} />
+        </Dialog>
+      )}
+      {modal && (
+        <Dialog
+          title={t(
+            (
+              {
+                menu: 'Navigation|القائمة',
+                method: 'Scoring methodology|منهجية التقييم',
+                reset: a.demo ? 'Reset demo?|إعادة ضبط العرض؟' : 'Delete assessment?|حذف التقييم؟',
+                profile: 'Company profile|ملف المؤسسة',
+              } as Record<string, string>
+            )[modal],
+          )}
+          close={() => setModal('')}
+        >
+          {modal === 'menu' && (
+            <div className="drawer">
+              <Nav page={page} go={go} />
+              <div className="sideActions">{actions}</div>
+            </div>
+          )}
+          {modal === 'method' && <Method />}
+          {modal === 'profile' && (
+            <div className="prose">
+              <h3>{p.name}</h3>
+              {a.saudi && (
+                <p>
+                  {t('Fictional company · Riyadh, Jeddah and Dammam|شركة افتراضية · الرياض وجدة والدمام')}
+                </p>
+              )}
+              <p>
+                {t(p.industry)} · {p.country} {a.demo ? t('· 3 branches|· ٣ فروع') : ''}
+              </p>
+              <p>
+                {p.employees} {t('employees|موظفين')} · {p.years} {t('years|سنوات')} · {t(p.revenue)}
+              </p>
+              <p>
+                {t(p.structure)} · {t(p.model)}
+              </p>
+              <h3>{t('Objectives|الأهداف')}</h3>
+              <p>{p.objective}</p>
+              <h3>{t('Challenges|التحديات')}</h3>
+              <p>{p.challenge}</p>
+              {!a.demo && (
+                <button className="btn" onClick={edit}>
+                  {t('Edit assessment|تعديل التقييم')}
+                </button>
+              )}
+            </div>
+          )}
+          {modal === 'reset' && (
+            <>
+              <p>
+                {t(
+                  a.demo
+                    ? 'Restore this company’s original ratings, five reports and roadmap. Other assessments stay saved.|استعادة التقييمات الأصلية لهذه الشركة وتقاريرها الخمسة وخطة التحسين. تبقى التقييمات الأخرى محفوظة.'
+                    : 'This removes your local profile, ratings, evidence and action progress. This cannot be undone.|سيُحذف الملف المحلي والتقييمات والأدلة وتقدم المهام نهائيًا.',
+                )}
+              </p>
+              <div className="between">
+                <button className="btn" onClick={() => setModal('')}>
+                  {t('Cancel|إلغاء')}
+                </button>
+                <button
+                  className="btn danger"
+                  onClick={() => {
+                    go(0)
+                    setAi({ key: '', text: '' })
+                    reset()
+                  }}
+                >
+                  {t(a.demo ? 'Reset demo|إعادة ضبط العرض' : 'Delete assessment|حذف التقييم')}
+                </button>
+              </div>
+            </>
+          )}
+        </Dialog>
+      )}
+    </div>
+  )
+}

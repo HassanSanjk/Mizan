@@ -1,0 +1,724 @@
+@layer responsive {
+  @media (min-width: 980px) and (max-height: 890px) {
+    .siteHeader {
+      min-height: 74px;
+    }
+    .hero {
+      padding-top: 30px;
+    }
+    .hero h1 {
+      font-size: clamp(3rem, 4.9vw, 4.55rem);
+      margin-top: 16px;
+    }
+    .heroCopy p {
+      margin-top: 14px;
+    }
+    .hero .ctas {
+      margin-top: 21px;
+    }
+    .previewFrame {
+      margin-top: 38px;
+    }
+    .landscape {
+      height: 590px;
+    }
+    .previewTitle {
+      margin-bottom: 16px;
+    }
+    .previewMain {
+      padding-block-start: 21px;
+    }
+  }
+  @media (min-width: 780px) and (max-height: 850px) {
+    .wizardShell {
+      padding-block-start: 10px;
+    }
+    .wizardForm {
+      padding-block: 24px;
+    }
+    .wizardForm .option {
+      padding-block: 7px;
+      min-height: 54px;
+    }
+    .wizardForm .formFoot {
+      margin-top: 12px;
+    }
+  }
+  @media (max-width: 1280px) {
+    .dash {
+      grid-template-columns: 208px minmax(0, 1fr);
+    }
+    .dashBody {
+      padding-inline: 24px;
+    }
+    .charts {
+      gap: 13px;
+    }
+    .charts .card {
+      padding: 16px;
+    }
+    .charts h3 {
+      font-size: 0.92rem;
+    }
+    .barlist button {
+      font-size: 0.77rem;
+      gap: 6px;
+    }
+    .sidebar {
+      padding-inline: 12px;
+    }
+    .previewFrame {
+      width: 91%;
+    }
+  }
+  @media (max-width: 1140px) {
+    .preview {
+      grid-template-columns: 170px minmax(0, 1fr);
+    }
+    .preview .charts .card {
+      padding: 13px;
+    }
+    .preview .sidebar {
+      padding-inline: 9px;
+    }
+    .preview .sideNav button {
+      padding-inline: 9px;
+      font-size: 0.805rem;
+    }
+    .preview .charts h3 {
+      font-size: 0.82rem;
+    }
+    .preview .barlist button {
+      font-size: 0.72rem;
+    }
+    .previewMain {
+      padding: 18px;
+    }
+    .dash {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dash > .sidebar {
+      display: none;
+    }
+    .appHeader .menuBtn {
+      display: inline-flex;
+    }
+    .siteHeader nav {
+      margin-inline-start: 0;
+    }
+    .siteHeader {
+      width: 92%;
+    }
+  }
+  @media (max-width: 975px) {
+    .siteHeader nav {
+      display: none;
+    }
+    .siteHeader .menuBtn {
+      display: flex;
+    }
+    .mobileMenu {
+      display: grid;
+      gap: 4px;
+      position: absolute;
+      top: 92%;
+      inset-inline-end: 0;
+      background: white;
+      padding: 12px;
+      box-shadow: 0 16px 36px #14283a20;
+      border: 1px solid var(--line);
+      border-radius: var(--card-radius);
+    }
+    .mobileMenu > * {
+      padding: 10px 16px;
+    }
+    .preview {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .preview .sidebar {
+      display: none;
+    }
+    .siteHeader > .inline {
+      gap: 16px;
+    }
+    .dashBody {
+      padding-inline: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 6.4vw, 4.1rem);
+    }
+    .heroCopy p {
+      max-width: 33em;
+    }
+    .charts .card {
+      padding: 14px;
+    }
+    .charts h3 {
+      font-size: 0.85rem;
+    }
+    .meter strong {
+      font-size: 2.6rem;
+    }
+    .deptRow {
+      gap: 10px;
+      grid-template-columns: auto 2fr 1fr 3ch 8rem auto;
+    }
+    .pair {
+      gap: 14px;
+    }
+  }
+  @media (max-width: 780px) {
+    .how {
+      padding-block: 72px;
+    }
+    .how > div:nth-child(3) {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      margin-bottom: 26px;
+    }
+    .how h2 {
+      margin-bottom: 36px;
+    }
+    .how .ctas {
+      margin-top: 36px;
+      gap: 14px;
+    }
+    .heroCopy p {
+      max-width: 29em;
+    }
+    .hero {
+      padding-top: 36px;
+    }
+    .previewFrame {
+      padding: 6px;
+      border-radius: 22px;
+      width: 94%;
+    }
+    .previewMain {
+      padding: 16px;
+    }
+    .previewTitle {
+      margin-bottom: 16px;
+    }
+    .charts {
+      grid-template-columns: 0.9fr 1.1fr;
+    }
+    .charts .card,
+    .preview .charts .card {
+      padding: 18px;
+    }
+    .charts h3,
+    .preview .charts h3 {
+      font-size: 0.96rem;
+    }
+    .radar {
+      grid-column: 1/-1;
+    }
+    .preview .radar {
+      display: none;
+    }
+    .pair {
+      grid-template-columns: 1fr;
+    }
+    .deptRow {
+      grid-template-columns: auto 1fr 3ch 8rem;
+    }
+    .deptRow .track,
+    .deptRow > .icon {
+      display: none;
+    }
+    .stats {
+      gap: 15px;
+    }
+    .stats button {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+    }
+    .stats button > .progress {
+      flex: none;
+    }
+    .appHeader {
+      padding: 12px 14px;
+    }
+    .appHeader > .inline {
+      gap: 8px;
+    }
+    .appHeader .tile {
+      display: none;
+    }
+    .appHeader .badge {
+      flex-shrink: 1;
+    }
+    .previewNote .link {
+      margin-inline-start: 0;
+    }
+    .landscape {
+      height: 520px;
+    }
+    .scopeGrid,
+    .fieldGrid {
+      gap: 12px;
+    }
+    input,
+    textarea,
+    select,
+    .answer select,
+    .sort {
+      font-size: 1rem;
+    }
+    .answer label {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    .siteHeader {
+      min-height: 70px;
+      width: 92%;
+      gap: 4px;
+    }
+    .siteHeader > .inline {
+      gap: 9px;
+    }
+    .siteHeader .navy {
+      display: none;
+    }
+    .brand {
+      font-size: 1.32rem;
+      gap: 6px;
+    }
+    .brand svg {
+      width: 31px;
+      height: 30px;
+    }
+    .hero {
+      padding-top: 32px;
+    }
+    .hero h1 {
+      font-size: clamp(2.12rem, 9.36vw, 3.4rem);
+      line-height: 1.05;
+      margin: 20px auto 0;
+      text-wrap: balance;
+      max-width: 11.6em;
+    }
+    .hero h1 em {
+      display: inline-block;
+      font-size: 1.08em;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+    .heroCopy p {
+      font-size: 0.98rem;
+      max-width: 26em;
+      margin-top: 16px;
+    }
+    .landscape {
+      height: 510px;
+      opacity: 0.67;
+      top: 35px;
+    }
+    .kicker {
+      font-size: 0.74rem;
+      padding: 6px 10px;
+    }
+    .ctas {
+      gap: 9px;
+      margin-top: 23px;
+      flex-wrap: wrap;
+    }
+    .ctas .btn {
+      font-size: 0.855rem;
+      gap: 7px;
+      padding: 11px 12px;
+      min-height: 48px;
+    }
+    .ctas .btn .icon {
+      width: 17px;
+    }
+    .previewFrame {
+      margin-top: 36px;
+    }
+    .previewTitle .btn,
+    .previewTitle .inline svg {
+      display: none;
+    }
+    .previewTitle h2 {
+      font-size: 1.26rem;
+      margin-bottom: 6px;
+    }
+    .previewTitle .inline {
+      font-size: 0.74rem;
+    }
+    .preview .charts,
+    .charts {
+      grid-template-columns: 1fr;
+    }
+    .preview .barlist button,
+    .barlist button {
+      font-size: 0.84rem;
+      min-height: 32px;
+    }
+    .preview .meter strong,
+    .meter strong {
+      font-size: 3.1rem;
+    }
+    .previewNote {
+      gap: 8px;
+      padding: 14px;
+    }
+    .previewMain {
+      padding: 14px;
+    }
+    .how {
+      padding-block: 64px;
+    }
+    .how .ctas {
+      flex-direction: column;
+      align-items: center;
+    }
+    .wizardShell {
+      padding: 18px 12px 40px;
+    }
+    .wizard .btn.compact {
+      padding-inline: 10px;
+      font-size: var(--xs);
+    }
+    .wizard .btn .icon {
+      display: none;
+    }
+    .wizard .lang .icon {
+      display: none;
+    }
+    .steps {
+      margin-bottom: 16px;
+    }
+    .formFoot {
+      margin-top: 20px;
+    }
+    .formFoot .btn {
+      font-size: 0.87rem;
+      padding: 10px 14px;
+    }
+    .option,
+    .option.mode {
+      gap: 10px;
+      padding: 12px;
+    }
+    .option strong {
+      font-size: 0.95rem;
+    }
+    .fieldGrid,
+    .scopeGrid {
+      grid-template-columns: 1fr;
+    }
+    .appHeader {
+      gap: 7px;
+      flex-wrap: nowrap;
+    }
+    .appHeader .lang .icon {
+      display: none;
+    }
+    .appHeader > .inline:first-child {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2px 7px;
+    }
+    .appHeader .menuBtn {
+      grid-row: 1/3;
+    }
+    .appHeader .badge {
+      grid-column: 2;
+      justify-self: start;
+      padding: 2px 8px;
+    }
+    .appHeader bdi {
+      line-height: 1.25;
+    }
+    .appHeader .avatar {
+      width: 34px;
+      height: 34px;
+    }
+    .dashBody {
+      gap: 14px;
+      padding: 20px 13px 42px;
+    }
+    .pageTitle h1 {
+      font-size: 1.56rem;
+    }
+    .pageTitle p {
+      font-size: var(--xs);
+    }
+    .pageTitle .btn {
+      min-height: 42px;
+    }
+    .stats {
+      grid-template-columns: 1fr;
+    }
+    .stats button {
+      display: grid;
+      gap: 4px;
+    }
+    .summary .wrap {
+      gap: 6px 16px;
+    }
+    .deptRow {
+      grid-template-columns: auto 1fr auto;
+      gap: 5px 10px;
+    }
+    .deptRow .badge {
+      grid-column: 2;
+    }
+    .deptRow .tile {
+      width: 32px;
+      height: 32px;
+    }
+    .segmented button {
+      font-size: var(--xs);
+      padding: 8px 5px;
+    }
+    .source label {
+      font-size: var(--xs);
+    }
+    .dialogTop h2 {
+      font-size: 1.2rem;
+    }
+    .dialogBody {
+      padding-inline: 16px;
+    }
+    .reportRow {
+      font-size: 0.76rem;
+      grid-template-columns: 1.8fr 1fr 1fr 1fr;
+    }
+    .reportButtons {
+      justify-content: start;
+    }
+    .reportButtons .btn {
+      font-size: var(--xs);
+      padding: 10px;
+    }
+    .paper {
+      padding: 16px;
+    }
+    .card h2 {
+      font-size: 1.15rem;
+    }
+  }
+  @media (max-width: 380px) {
+    .ctas {
+      flex-direction: column;
+      max-width: 260px;
+      margin-inline: auto;
+    }
+    .hero h1 {
+      font-size: 9.6vw;
+    }
+    .kicker {
+      font-size: 0.6875rem;
+    }
+    .wizard .brand {
+      font-size: 1rem;
+    }
+    .wizard .brand svg {
+      width: 25px;
+    }
+    .formFoot .btn {
+      font-size: 0.8rem;
+      padding-inline: 9px;
+    }
+    .formFoot {
+      gap: 7px;
+    }
+    .appHeader {
+      padding-inline: 6px;
+    }
+    .appHeader .menuBtn {
+      width: 32px;
+    }
+  }
+  .reportHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--muted);
+    font-size: var(--sm);
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--accent);
+  }
+  .reportHead.nextPage {
+    margin-top: 44px;
+  }
+  .reportStats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 14px;
+  }
+  .reportStats > div {
+    background: var(--wash);
+    border-radius: 10px;
+    color: var(--deep);
+    padding: 16px;
+    font-size: var(--sm);
+  }
+  .reportStats b {
+    font-size: 1.75rem;
+    display: block;
+    letter-spacing: -0.03em;
+  }
+  .reportRow {
+    grid-template-columns: 2.65fr 1.3fr 0.75fr 0.75fr;
+  }
+  .reportRow .track {
+    margin-inline-end: 16px;
+  }
+  .reportFinding,
+  .printTask {
+    margin-top: 20px;
+    break-inside: avoid;
+  }
+  .reportFinding > .between,
+  .printTask > .between {
+    background: var(--wash);
+    color: var(--deep);
+    padding: 7px 10px;
+    border-inline-start: 3px solid var(--positive);
+  }
+  .reportFinding p {
+    margin: 4px 0;
+  }
+  .reportFinding small {
+    color: var(--muted);
+  }
+  .printTask > div:not(.between) {
+    display: grid;
+    grid-template-columns: 20% 1fr;
+    border-bottom: 1px solid var(--line);
+    padding: 7px 0;
+    gap: 8px;
+    color: var(--text);
+    font-size: var(--sm);
+  }
+  .paper .reportFoot {
+    font-size: var(--sm);
+    margin-top: 20px;
+  }
+  @media (max-width: 600px) {
+    .reportRow .track {
+      display: none;
+    }
+    .reportRow {
+      grid-template-columns: 1.9fr 1fr 1fr 1fr;
+    }
+    .printTask > div:not(.between) {
+      display: block;
+    }
+    .printTask strong {
+      display: block;
+    }
+  }
+  @media print {
+    @page {
+      margin: 15mm 15mm 17mm;
+      @bottom-right {
+        content: 'Mizan AI    /    ' counter(page);
+        color: #596b7c;
+        font: 9pt Arial;
+      }
+    }
+    .paper {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .paper .reportHead.nextPage {
+      break-before: page;
+      margin-top: 0;
+    }
+    .reportRow {
+      font-size: 10pt;
+      grid-template-columns: 2.5fr 1.5fr 0.8fr 0.8fr;
+    }
+    .reportStats > div {
+      font-size: 9.5pt;
+      padding: 12px;
+    }
+    .reportStats b {
+      font-size: 20pt;
+    }
+    .reportFinding,
+    .printTask {
+      margin-top: 10pt;
+    }
+    .paper .reportFinding p {
+      margin: 2pt 0;
+      line-height: 1.38;
+      max-width: none;
+    }
+    .paper .reportFinding small {
+      font-size: 9pt;
+    }
+    .paper .reportFinding .between {
+      font-size: 10pt;
+    }
+    .reportFinding > .between,
+    .printTask > .between {
+      padding: 4pt 7pt;
+    }
+    .printTask > div:not(.between) {
+      font-size: 9.5pt;
+      padding: 3pt 0;
+    }
+    .paper .reportFoot {
+      font-size: 9pt;
+      margin-top: 12pt;
+    }
+    html,
+    body {
+      background: white;
+      color: #0c2036;
+      font-size: 10pt;
+    }
+    .noPrint,
+    .sidebar,
+    .appHeader,
+    .pageTitle,
+    .skip,
+    .dashBody > .notice {
+      display: none !important;
+    }
+    .dash,
+    .dashBody,
+    .paper,
+    .paper .card {
+      display: block !important;
+      box-shadow: none;
+      padding: 0;
+      border: 0;
+      background: white;
+    }
+    .task,
+    .reportRow,
+    .paper p,
+    .notice {
+      break-inside: avoid;
+    }
+    .paper p,
+    .paper .task,
+    .paper .task label,
+    .paper .task label > span > span {
+      font-size: 10pt;
+      margin: 3pt 0;
+    }
+    .paper .task,
+    .reportRow {
+      padding-block: 4pt;
+    }
+    h2,
+    h3 {
+      break-after: avoid;
+    }
+    .paper h3 {
+      margin-block: 12pt 5pt;
+    }
+  }
+}

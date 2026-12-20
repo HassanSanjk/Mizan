@@ -1,0 +1,8 @@
+Fictional data,Al Noor Trading & Distribution,FY 2025
+Metric,Value,Notes
+Branch A sales AED,21000000,Dubai
+Branch B sales AED,14500000,Dubai
+Branch C sales AED,9500000,Dubai
+Actual sales AED,45000000,All branches
+Sales forecast AED,54000000,All branches
+Forecast error,20%,Absolute variance divided by actual sales
