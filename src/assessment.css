@@ -1,0 +1,244 @@
+.lens {
+  display: grid;
+  gap: 6px;
+  margin-block: 20px;
+  max-width: 100%;
+  font-weight: 600;
+}
+.stdTag,
+.unverified {
+  display: inline-block;
+  background: var(--wash);
+  color: var(--deep);
+  border-radius: 7px;
+  font-weight: 600;
+  font-size: 0.79rem;
+  line-height: 1.5;
+  padding: 4px 8px;
+  letter-spacing: 0;
+  white-space: normal;
+}
+.unverified {
+  background: var(--warnbg);
+  color: var(--warn);
+}
+.deptRow .stdTag {
+  display: inline;
+  padding: 1px 3px;
+}
+.answer > .stdTag {
+  grid-column: 1/-1;
+  justify-self: start;
+}
+.task .stdTag,
+.printTask > .stdTag {
+  margin-top: 6px;
+}
+.readiness,
+.methodScale,
+.advice {
+  min-width: 0;
+}
+.stdRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2fr 0.65fr 0.65fr 1fr;
+  gap: 10px;
+  font-size: var(--sm);
+  border-bottom: 1px solid var(--line);
+  padding: 11px 6px;
+}
+.stdHeader,
+.stdRow b {
+  font-weight: 650;
+  color: var(--deep);
+}
+.readiness summary:hover,
+.readiness details[open] {
+  background: var(--wash);
+}
+.readiness summary > span:first-child:before {
+  content: '+ ';
+  color: var(--accent);
+  font-weight: bold;
+}
+.readiness details[open] summary > span:first-child:before {
+  content: '− ';
+}
+.readiness p,
+.advice p {
+  margin-block: 8px;
+}
+.readiness a {
+  color: var(--deep);
+  text-decoration: underline;
+}
+.legal {
+  font-size: var(--xs);
+  line-height: 1.6;
+  color: var(--text);
+  padding: 12px;
+  background: var(--canvas);
+  border-inline-start: 3px solid var(--accent);
+}
+.methodScale table {
+  width: 100%;
+  font-size: var(--xs);
+  text-align: start;
+  border-collapse: collapse;
+}
+.methodScale :is(td, th) {
+  text-align: start;
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.advice article {
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+.advice .inline {
+  flex-wrap: wrap;
+}
+.advice h3 {
+  margin-block: 14px 8px;
+}
+.advice p,
+.advice li {
+  overflow-wrap: anywhere;
+}
+.advice li {
+  margin-bottom: 8px;
+}
+@media (max-width: 570px) {
+  .stdRow {
+    font-size: 0.79rem;
+    gap: 5px;
+    padding-inline: 0;
+    grid-template-columns: minmax(0, 1.45fr) 0.57fr 0.53fr minmax(0, 1fr);
+  }
+  .methodScale :is(td, th) {
+    padding: 4px 2px;
+    font-size: 0.77rem;
+  }
+  .readiness .rowButton {
+    flex-wrap: wrap;
+  }
+}
+
+.radarPoint,
+.radarNode {
+  cursor: pointer;
+}
+.radarNode {
+  pointer-events: bounding-box;
+}
+.radarNode:focus-visible {
+  outline: 2px solid #005fac;
+  outline-offset: 2px;
+  fill: var(--deep);
+  font-weight: 700;
+}
+.radarNode:hover {
+  font-weight: 700;
+}
+.radar .legend {
+  height: auto;
+  white-space: normal;
+  text-align: center;
+}
+.center > .stdTag,
+.center > .unverified {
+  display: block;
+  width: fit-content;
+  margin: 5px auto;
+}
+@page {
+  size: A4;
+  margin: 13mm;
+}
+@media print {
+  *,
+  *::before,
+  *::after {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+    box-shadow: none !important;
+  }
+  .sidebar,
+  .appHeader,
+  .pageTitle,
+  .noPrint,
+  .skip,
+  .tour,
+  .dashBody > .notice {
+    display: none !important;
+  }
+  .paper,
+  .dash .paper {
+    display: block;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    break-inside: auto !important;
+  }
+  .paper
+    :is(
+      article,
+      table,
+      tr,
+      .readiness,
+      .methodScale,
+      .stdTag,
+      .badge,
+      .reportStats,
+      .reportRow,
+      .legal,
+      .printTask,
+      .reportFinding,
+      footer,
+      .card
+    ) {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .paper :is(h2, h3, h4) {
+    break-after: avoid;
+  }
+  .paper :is(svg, table) {
+    max-width: 100%;
+    height: auto;
+  }
+  .paper .stdRow {
+    font-size: 9pt;
+    padding: 4pt 0;
+  }
+  .paper .stdTag,
+  .paper .legal,
+  .methodScale table {
+    font-size: 9pt;
+    line-height: 1.35;
+  }
+  .paper .advice article {
+    padding: 4pt 0;
+  }
+  .paper .advice h3 {
+    margin: 8pt 0 4pt;
+  }
+  .paper * {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .paper .badge,
+  .paper .stdTag {
+    white-space: normal;
+    max-width: 100%;
+  }
+  html[lang='ar'] .paper p {
+    line-height: 1.45;
+  }
+  .paper .stdRow bdi,
+  .paper [dir='ltr'] {
+    unicode-bidi: isolate;
+  }
+}

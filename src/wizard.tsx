@@ -3,6 +3,8 @@ import { anchors, departments, industries, levels } from './catalog'
 import { type Assessment, type Profile, modes, questions, practice, trace, analyze } from './engine'
 import { EvidenceView } from './evidence'
 import { Brand, Icon, LangButton, useLang } from './ui'
+import { Clause } from './standards'
+import { combined, type Lens } from './data/standards'
 const profiles: [keyof Profile, string, string[]?][] = [
   ['name', 'Company name|اسم المؤسسة'],
   ['industry', 'Industry|القطاع', industries],
@@ -13,10 +15,10 @@ const profiles: [keyof Profile, string, string[]?][] = [
     'Annual revenue range|نطاق الإيرادات السنوية',
     [
       'Under $1M|أقل من مليون دولار',
-      '$1M – $5M|١–٥ ملايين دولار',
-      '$5M – $25M|٥–٢٥ مليون دولار',
-      '$25M – $100M|٢٥–١٠٠ مليون دولار',
-      '$100M+|أكثر من ١٠٠ مليون دولار',
+      '$1M – $5M|1–5 ملايين دولار',
+      '$5M – $25M|5–25 مليون دولار',
+      '$25M – $100M|25–100 مليون دولار',
+      '$100M+|أكثر من 100 مليون دولار',
       'Undisclosed|غير معلن',
     ],
   ],
@@ -69,6 +71,9 @@ export function Wizard({
     window.scrollTo(0, 0)
     document.querySelector<HTMLElement>('.wizard h1')?.focus({ preventScroll: true })
   }, [a.step, a.index])
+  useEffect(() => {
+    if (a.step === 2 && a.scope.length) setError('')
+  }, [a.step, a.scope.length])
   function set<K extends keyof Profile>(k: K, v: string) {
     const next = { ...a, profile: { ...p, [k]: v }, answers: { ...a.answers } }
     for (const id of Object.keys(next.answers)) {
@@ -78,7 +83,7 @@ export function Wizard({
   }
   function next(current = a) {
     if (a.step === 2 && !a.scope.length) {
-      setError(t('Select at least one department.|اختر قسمًا واحدًا على الأقل.'))
+      setError(t('Select at least one department.|اختر إدارة واحدة على الأقل.'))
       return
     }
     if (
@@ -94,7 +99,7 @@ export function Wizard({
     ) {
       setError(
         t(
-          'Add an included metric for a selected department or switch assessment type.|أضف مؤشرًا لقسم محدد أو غيّر نوع التقييم.',
+          'Add an included metric for a selected department or switch assessment type.|أضف مؤشرًا لإدارة محددة أو غيّر نوع التقييم.',
         ),
       )
       return
@@ -111,7 +116,8 @@ export function Wizard({
   }
   function back() {
     if (active && index > 0) update({ ...a, index: index - 1 })
-    else if (a.step > 0) update({ ...a, step: a.step - 1, index: a.step - 1 === qs ? ids.length - 1 : 0 })
+    else if (a.step > 0)
+      update({ ...a, step: a.step - 1, index: a.step - 1 === qs ? ids.length - 1 : 0 })
     else home()
   }
   function answer(n: number) {
@@ -188,7 +194,7 @@ export function Wizard({
                         type="number"
                         inputMode="numeric"
                         min={key === 'employees' ? 1 : 0}
-                        max={key === 'employees' ? 99999999 : 2000}
+                        max={key === 'employees' ? 99999999 : 200}
                         value={p[key]}
                         onChange={(e) => set(key, e.target.value)}
                       />
@@ -230,8 +236,8 @@ export function Wizard({
                     <small>
                       {t(
                         [
-                          'Up to 18 questions · About 5 minutes · A first look at priorities|حتى ١٨ سؤالًا · نحو ٥ دقائق · نظرة أولية على الأولويات',
-                          '8–9 questions per department · Save and resume anytime|٨–٩ أسئلة لكل قسم · احفظ وتابع في أي وقت',
+                          'Up to 18 questions · About 5 minutes · A first look at priorities|حتى 18 سؤالًا · نحو 5 دقائق · نظرة أولية على الأولويات',
+                          '8–9 questions per department · Save and resume anytime|8–9 أسئلة لكل إدارة · احفظ وتابع في أي وقت',
                           'Start with source records, then confirm practice ratings|ابدأ بالمستندات ثم أكّد تقييمات الممارسات',
                         ][i],
                       )}
@@ -269,15 +275,34 @@ export function Wizard({
                   </label>
                 ))}
               </div>
+              <label className="lens">
+                {t('Standards lens|إطار التقييم')}
+                <select
+                  value={a.frameworkLens ?? combined}
+                  onChange={(e) => update({ ...a, frameworkLens: e.target.value as Lens })}
+                >
+                  <option value={combined}>
+                    {t(
+                      'Both — CMMI + ISO 9001:2026 Readiness|نضج CMMI والجاهزية لمعيار ISO 9001:2026',
+                    )}
+                  </option>
+                  <option value="cmmi_only">
+                    {t('General Maturity (CMMI only)|النضج العام (CMMI فقط)')}
+                  </option>
+                </select>
+              </label>
               <div className="between scopeHead">
                 <h3>
-                  {t('Departments|الأقسام')} · {a.scope.length}
+                  {t('Departments|الإدارات')} · {a.scope.length}
                 </h3>
                 <button
                   type="button"
                   className="link"
                   onClick={() =>
-                    update({ ...a, scope: a.scope.length === 12 ? [] : departments.map((_, i) => i) })
+                    update({
+                      ...a,
+                      scope: a.scope.length === 12 ? [] : departments.map((_, i) => i),
+                    })
                   }
                 >
                   {a.scope.length === 12 ? t('Clear all|إلغاء الكل') : t('Select all|تحديد الكل')}
@@ -307,12 +332,21 @@ export function Wizard({
           {active && (
             <>
               <div className="between small">
-                <span className="inline accent">
+                <span className="inline accent wrap">
                   <Icon name={area.icon} />
                   <b>{t(area.name)}</b>
+                  <Clause id={id} a={a} />
                 </span>
                 {index + 1} / {ids.length}
               </div>
+              {id.endsWith('.8') && (
+                <div className="notice">
+                  <b>{t('Adaptive follow-up|سؤال متابعة تكيفي')}</b> ·{' '}
+                  {t(
+                    'A rating of 1 or 2 on the first practice added one question for this department.|أضيف سؤال لهذه الإدارة لأن تقييم الممارسة الأولى كان 1 أو 2.',
+                  )}
+                </div>
+              )}
               <div className="progress">
                 <i style={{ transform: 'scaleX(' + s.completed / ids.length + ')' }} />
               </div>
@@ -331,6 +365,9 @@ export function Wizard({
                   {e.line}
                 </div>
               ))}
+              <span className="stdTag">
+                {t('CMMI-aligned maturity scale (1–5)|مقياس نضج متوافق مع CMMI (1–5)')}
+              </span>
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
                   key={n}
@@ -363,7 +400,7 @@ export function Wizard({
               </div>
               {a.mode === 1 && (
                 <label className="jump">
-                  {t('Jump to department|الانتقال إلى قسم')}
+                  {t('Jump to department|الانتقال إلى إدارة')}
                   <select
                     value={d}
                     onChange={(e) => update({ ...a, index: ids.indexOf(e.target.value + '.0') })}
@@ -400,6 +437,13 @@ export function Wizard({
                 {t('Analyze rated practices|تحليل الممارسات المقيمة')}
               </button>
             </div>
+          )}
+          {(a.step === 4 || (active && a.mode === 2)) && (
+            <p className="small muted">
+              {t(
+                'Analysis sends the company profile, priorities and selected assessment metrics to Groq when configured. Do not enter sensitive data. Raw files stay on this device.|عند تفعيل Groq تُرسل بيانات المنشأة والأولويات ومؤشرات التقييم للتحليل. تجنب البيانات الحساسة. تبقى الملفات الأصلية على جهازك.',
+              )}
+            </p>
           )}
           <div role="alert" className="error">
             {error}

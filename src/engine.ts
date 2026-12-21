@@ -1,3 +1,5 @@
+import variants from './data/industries.json'
+import { combined, type Lens } from './data/standards'
 import { departments as areas, industries, levels, type Translate } from './catalog'
 import { actions } from './actions'
 import company from '../samples/company.json'
@@ -29,8 +31,8 @@ export const saudiSamples: Record<string, string> = {
 }
 function normalizeNumbers(line: string) {
   return line
-    .replace(/[٠-٩]/g, (n) => String(n.charCodeAt(0) - 1632))
-    .replace(/[۰-۹]/g, (n) => String(n.charCodeAt(0) - 1776))
+    .replace(/[\u0660-\u0669]/g, (n) => String(n.charCodeAt(0) - 1632))
+    .replace(/[\u06f0-\u06f9]/g, (n) => String(n.charCodeAt(0) - 1776))
     .replaceAll('٫', '.')
     .replaceAll('،', ',')
 }
@@ -74,7 +76,12 @@ export function extract(name: string, text: string): Evidence {
     )
     const value = Number(match[2])
     if (metric >= 0 && value <= 100 && observations.length < 50)
-      observations.push({ metric, value, line: i + 1, excerpt: line.slice(0, 240) })
+      observations.push({
+        metric,
+        value,
+        line: i + 1,
+        excerpt: normalizeNumbers(line.slice(0, 240)),
+      })
   })
   return {
     name,
@@ -101,6 +108,7 @@ export type Profile = {
   challenge: string
 }
 export type Assessment = {
+  frameworkLens?: Lens
   demo: boolean
   saudi?: boolean
   profile: Profile
@@ -108,6 +116,13 @@ export type Assessment = {
   mode: number
   answers: Record<string, number>
   files: Evidence[]
+  owners?: Record<number, string>
+  baseline?: {
+    date: string
+    scores: Record<string, number | null>
+    overall: number | null
+    scope: string
+  }
   done: Record<string, boolean>
   step: number
   index: number
@@ -115,6 +130,7 @@ export type Assessment = {
 }
 export function blank(): Assessment {
   return {
+    frameworkLens: combined,
     demo: false,
     profile: {
       name: '',
@@ -157,7 +173,9 @@ export function demo(isSaudi = false): Assessment {
           years: String(saudi.years),
           model: saudi.model,
           revenue:
-            (saudi.annualRevenueSAR / 1000000).toLocaleString('ar-SA-u-nu-arab') + ' مليون ريال سعودي',
+            (saudi.annualRevenueSAR / 1000000).toLocaleString('ar-SA-u-nu-latn', {
+              numberingSystem: 'latn',
+            }) + ' مليون ريال سعودي',
           structure: saudi.structure,
           objective: saudi.objective,
           challenge: saudi.challenge,
@@ -175,25 +193,60 @@ export function demo(isSaudi = false): Assessment {
           challenge: company.challenge,
         },
     answers,
-    files: Object.entries(isSaudi ? saudiSamples : samples).map(([name, text]) => extract(name, text)),
+    files: Object.entries(isSaudi ? saudiSamples : samples).map(([name, text]) =>
+      extract(name, text),
+    ),
   }
 }
-export function practice(id: string, a: Assessment) {
+export function practice(id: string, a: Assessment): string {
   const [d, q] = id.split('.').map(Number)
-  if (id === '5.1' && ![0, 2, 3, 6, 8, 10].includes(industries.indexOf(a.profile.industry)))
-    return 'Reconcile service requests with digital records|مطابقة طلبات الخدمة مع السجلات الرقمية'
+  const sector = industries.indexOf(a.profile.industry)
+  const overrides = (variants as Record<number, Record<string, string>>)[sector]
+  if (overrides?.[id]) return overrides[id]
+  if (q === 8 && overrides?.[d + '.0']) {
+    const [en, ar] = overrides[d + '.0'].split('|')
+    return (
+      'Track missed checks for “' +
+      en +
+      '” and assign each one to a reviewer|حصر حالات الإخلال بممارسة «' +
+      ar +
+      '» وتحديد مسؤول لمراجعة كل حالة'
+    )
+  }
+  if (sector !== 6 && sector !== 10) {
+    const neutral: Record<string, string> = {
+      '3.6':
+        'Confirm requirements with the team responsible for the work|تأكيد المتطلبات مع فريق التنفيذ',
+      '5.1':
+        'Reconcile service requests with digital records|مطابقة طلبات الخدمة مع السجلات الرقمية',
+      '5.4':
+        'Check transfers between teams for omissions|مراجعة انتقال العمل بين الفرق لرصد النواقص',
+      '5.5': 'Escalate missed service deadlines|تصعيد التأخر عن مواعيد الخدمة',
+      '5.6': 'Plan preventive checks for critical systems|جدولة الفحص الوقائي للأنظمة المهمة',
+      '9.0':
+        'Monitor external providers against contract terms|متابعة أداء مزودي الخدمات وفق شروط العقد',
+      '9.3': 'Match invoices to approved purchases|مطابقة الفواتير بالمشتريات المعتمدة',
+      '9.6':
+        'Review continuity of critical external services|مراجعة استمرارية الخدمات الخارجية المهمة',
+      '9.8': 'Record breaches of supplier agreements|توثيق مخالفات اتفاقيات الموردين',
+      '10.1': 'Define acceptance criteria before sign-off|تحديد معايير القبول قبل الاعتماد',
+    }
+    if (neutral[id]) return neutral[id]
+  }
   if (id === '0.1' && Number(a.profile.employees) < 30)
     return 'Prepare a backup for decisions usually made by the founder|إعداد بديل للقرارات التي يتخذها المؤسس عادةً'
   if (id === '3.0' && a.profile.industry === industries[9])
     return 'Compare projected service demand with actual requests|مقارنة الطلب المتوقع على الخدمة بالطلبات الفعلية'
-  if (id === '5.0' && a.profile.industry === industries[1])
-    return 'Document and update patient handover procedures|توثيق وتحديث إجراءات تسليم المرضى'
   if (id === '5.0' && a.profile.industry === industries[0])
     return 'Document site handovers and revisions to work instructions|توثيق تسليم المواقع وتعديلات تعليمات العمل'
   return areas[d].q[q]
 }
 export function matches(id: string, a: Assessment) {
-  return practice(id, a) === areas[Number(id.split('.')[0])].q[Number(id.split('.')[1])]
+  const industry = industries.indexOf(a.profile.industry)
+  if (['5.5', '5.1', '9.0'].includes(id)) return [6, 10].includes(industry)
+  if (['0.1', '3.0'].includes(id))
+    return practice(id, a) === areas[Number(id.split('.')[0])].q[Number(id.split('.')[1])]
+  return true
 }
 export function questions(a: Assessment) {
   if (a.mode === 1)
@@ -209,7 +262,9 @@ export function questions(a: Assessment) {
         ]),
       ),
     )
-    return applicable.sort((x, y) => Number(trace(a, y).length > 0) - Number(trace(a, x).length > 0))
+    return applicable.sort(
+      (x, y) => Number(trace(a, y).length > 0) - Number(trace(a, x).length > 0),
+    )
   }
   const ranked = [0, 1, 5, 2, 3, 8, 6, 7, 9, 10, 4, 11].filter((d) => a.scope.includes(d))
   const ids = ranked.map((d) => d + '.0')
@@ -245,7 +300,19 @@ export const val = (score: number | null) => (score === null ? '—' : String(Ma
 export function analyze(a: Assessment) {
   const ids = questions(a)
   const rows = a.scope.map((d) => {
-    const area = areas[d]
+    const base = areas[d]
+    const clinic = a.profile.industry === industries[1]
+    const small = +a.profile.employees < 30 || a.profile.structure.startsWith('Flat')
+    const owner = small
+      ? d === 6
+        ? 'IT support lead|مسؤول الدعم التقني'
+        : clinic
+          ? 'Clinic manager|مسؤول العيادة'
+          : [5, 8, 9, 10].includes(d)
+            ? 'Operations lead|مسؤول العمليات'
+            : 'Founder / general manager|المؤسس أو المدير العام'
+      : base.owner
+    const area = { ...base, owner }
     const items = ids
       .filter((id) => id.startsWith(d + '.'))
       .map((id) => {
@@ -287,8 +354,12 @@ export function analyze(a: Assessment) {
     .sort((x, y) => y.priority - x.priority || x.score! - y.score!)
   const gaps = ranked.filter((x) => x.conflict || x.weakest.rating <= 3)
   const strengths = rows
-    .flatMap((r) => r.rated.filter((i) => i.rating >= 4 && !i.conflict).map((item) => ({ r, item })))
-    .sort((a, b) => b.item.rating - a.item.rating || Number(b.item.support) - Number(a.item.support))
+    .flatMap((r) =>
+      r.rated.filter((i) => i.rating >= 4 && !i.conflict).map((item) => ({ r, item })),
+    )
+    .sort(
+      (a, b) => b.item.rating - a.item.rating || Number(b.item.support) - Number(a.item.support),
+    )
   const score = mean(ranked.map((x) => x.score!))
   const coverage = ids.length ? Math.round((100 * rated.length) / ids.length) : 0
   const confidence = rated.length
@@ -316,9 +387,10 @@ export function finding(r: Row, t: Translate) {
   if (!w) return t(levels[0])
   const e = w.evidence.find((x) => x.conflict)
   if (e) {
-    const counts = e.metric === 0 ? normalizeNumbers(e.excerpt).match(/(\d+)\s+(?:of|من)\s+(\d+)/i) : null
+    const counts =
+      e.metric === 0 ? normalizeNumbers(e.excerpt).match(/(\d+)\s+(?:of|من)\s+(\d+)/i) : null
     const statement = t(
-      `${t(e.label)} is ${e.value}% despite a ${w.rating}/5 rating.|بلغت نسبة ${t(e.label)} ${e.value}٪ رغم تقييم الإدارة للممارسة بـ ${w.rating} من 5.`,
+      `${t(e.label)} is ${e.value}% despite a ${w.rating}/5 rating.|قيّمت الإدارة هذه الممارسة بـ${w.rating} من 5، بينما سجّل مؤشر «${t(e.label)}» نسبة ${e.value}٪.`,
     )
     if (
       counts &&
@@ -328,7 +400,9 @@ export function finding(r: Row, t: Translate) {
       const pending = Number(counts[2]) - Number(counts[1])
       return (
         statement +
-        t(` Records show ${pending} reviews outstanding.| بقي ${pending} موظفًا دون تقييم موثّق.`)
+        t(
+          ` Records show ${pending} reviews outstanding.| ولا يزال ${pending} موظفًا بانتظار توثيق تقييماتهم.`,
+        )
       )
     }
     return statement
@@ -337,16 +411,33 @@ export function finding(r: Row, t: Translate) {
 }
 export function recommendation(r: Row, t: Translate) {
   if (!r.weakest)
-    return t('Collect a rating and review a source record first.|اجمع تقييمًا وراجع سجلًا أولًا.')
+    return t(
+      'Collect a rating and review a source record first.|ابدأ بتقييم الممارسة، ثم راجع السجل المرتبط بها.',
+    )
+  if (
+    r.weakest.question !== areas[r.d].q[Number(r.weakest.id.split('.')[1])] &&
+    r.weakest.id !== '1.0'
+  )
+    return (
+      t('Review the last five cases for “|راجع آخر خمس حالات تخص «') +
+      t(r.weakest.question) +
+      t(
+        '”. Record exceptions and assign a follow-up date.|». وثّق الاستثناءات وحدّد موعد المتابعة.',
+      )
+    )
   if (r.d === 1 && r.weakest.id === '1.1')
     return t(
-      'Review exit themes with managers and agree on one retention experiment.|راجع أسباب المغادرة مع المديرين واتفق على تجربة واحدة لتحسين الاستبقاء.',
+      'Review exit themes with managers and agree on one retention experiment.|ناقش أسباب ترك العمل مع المديرين، واتفق معهم على إجراء للحد من دوران الموظفين.',
     )
-  if ((r.weakest.id === r.d + '.0' && r.d !== 0) || r.weakest.id === '0.1' || r.weakest.id === '5.1')
+  if (
+    (r.weakest.id === r.d + '.0' && r.d !== 0) ||
+    r.weakest.id === '0.1' ||
+    r.weakest.id === '5.1'
+  )
     return t(r.action)
   const p = t(r.weakest.question)
   return t(
-    `Set an owner and checklist for “${p}”. Review one completed case weekly.|عيّن مسؤولًا وقائمة تحقق لممارسة «${p}». راجع حالة مكتملة أسبوعيًا.`,
+    `Set an owner and checklist for “${p}”. Review one completed case weekly.|حدّد المسؤول عن «${p}»، وأعدّ قائمة للتحقق من التنفيذ. راجع حالة واحدة كل أسبوع.`,
   )
 }
 export function summary(a: Assessment, s: Results, t: Translate) {
@@ -356,20 +447,19 @@ export function summary(a: Assessment, s: Results, t: Translate) {
     )
   const best = [...s.ranked].sort((a, b) => b.score! - a.score!)[0],
     r = s.gaps[0]
-  const name = a.profile.name
-  const first = t(
-    `${name} scores ${val(s.score)}/100. ${t(best.short)} leads at ${val(best.score)}/100.|سجلت ${name} درجة ${val(s.score)}/100. يتصدر قسم ${t(best.short)} بدرجة ${val(best.score)}/100.`,
-  )
+  const first = scoreFacts(s, t)
   const margin = best.items.flatMap((i) => i.evidence).find((e) => e.metric === 2)
   const financial = margin
-    ? t(` The reported operating margin is ${margin.value}%.| هامش التشغيل المعلن ${margin.value}%.`)
+    ? t(
+        ` The reported operating margin is ${margin.value}%.| وبلغ هامش الربح التشغيلي ${margin.value}٪.`,
+      )
     : ''
   return (
     first +
     financial +
     ' ' +
     (r
-      ? t(`Start with ${t(r.short)}. |ابدأ بقسم ${t(r.short)}. `) +
+      ? t(`Start with ${t(r.short)}. |الأولوية الآن لإدارة ${t(r.short)}. `) +
         finding(r, t) +
         ' ' +
         recommendation(r, t)
@@ -378,11 +468,18 @@ export function summary(a: Assessment, s: Results, t: Translate) {
         ))
   )
 }
-export const phases = ['First 30 days|أول ٣٠ يومًا', 'Days 31–60|الأيام ٣١–٦٠', 'Days 61–90|الأيام ٦١–٩٠']
+export const phases = [
+  'First 30 days|الأيام من 1 إلى 30',
+  'Days 31–60|الأيام من 31 إلى 60',
+  'Days 61–90|الأيام من 61 إلى 90',
+]
 export function milestone(r: Row, k: number, t: Translate) {
   if (
     k > 0 &&
-    ((r.weakest?.id === r.d + '.0' && r.d !== 0) || r.weakest?.id === '0.1' || r.weakest?.id === '5.1')
+    (r.weakest?.id === '1.0' || r.weakest?.question === areas[r.d].q[0]) &&
+    ((r.weakest?.id === r.d + '.0' && r.d !== 0) ||
+      r.weakest?.id === '0.1' ||
+      r.weakest?.id === '5.1')
   )
     return t(actions[r.d][k - 1])
   const q = r.weakest ? t(r.weakest.question) : ''
@@ -398,4 +495,85 @@ export function milestone(r: Row, k: number, t: Translate) {
 }
 export function taskKey(r: Row, k: number) {
   return [r.weakest?.id, r.weakest?.rating, Number(r.conflict), k].join('-')
+}
+
+export function scoreFacts(s: Results, t: Translate) {
+  if (s.score === null) return t('No rated departments.|لم تُقيّم أي إدارة.')
+  const top = Math.max(...s.ranked.map((r) => r.score!))
+  const tied = s.ranked.filter((r) => r.score === top)
+  const intro = t('Overall maturity |درجة النضج المؤسسي ') + val(s.score) + '/100. '
+  const result =
+    top === 0
+      ? t(
+          'All assessed departments lack foundational controls and require baseline setup.|تفتقر جميع الإدارات المقيّمة إلى الضوابط الأساسية، ويجب تأسيسها أولًا.',
+        )
+      : tied.length > 1
+        ? t('Tied for the highest score at |تعادلت الإدارات التالية في أعلى نتيجة، وهي ') +
+          val(top) +
+          '/100 — ' +
+          tied.map((r) => t(r.short)).join(t(', |، ')) +
+          '.'
+        : t(tied[0].short) + t(' leads at | الأعلى بدرجة ') + val(top) + '/100.'
+  return (
+    intro +
+    result +
+    (s.confidence === 0
+      ? t(
+          ' Self-reported ratings await record verification.| التقييمات ذاتية وتحتاج إلى التحقق من السجلات.',
+        )
+      : '')
+  )
+}
+
+// The Saudi demo has the same observations, row numbers and rating keys in both languages.
+export const englishSamples: Record<string, string> = Object.fromEntries(
+  Object.entries(saudiSamples).map(([name, source], i) => {
+    const rows = source.split(/\r?\n/)
+    const translated: string[] = rows.map((_, j) =>
+      j === 0
+        ? 'Fictional data,Rawafid Al-Duroob Logistics,2025'
+        : j === 1
+          ? 'Metric,Value,Note'
+          : '',
+    )
+    for (const x of extract(name, source).observations) {
+      translated[x.line - 1] =
+        metrics[x.metric][0].split('|')[0] +
+        ',' +
+        x.value +
+        '%' +
+        (x.metric === 0 ? ',144 of 240 employees' : '')
+    }
+    if (!i) {
+      translated[2] = 'Eligible employees,240'
+      translated[3] = 'Signed reviews,144'
+      translated[5] = 'Outstanding reviews,96'
+    }
+    if (i === 1) {
+      translated[2] = 'Revenue SAR,72000000'
+      translated[3] = 'Operating costs SAR,61200000'
+      translated[4] = 'Operating income SAR,10800000'
+    }
+    return [
+      [
+        'HR-review-register.csv',
+        'Financial-summary.csv',
+        'Sales-forecast.csv',
+        'Operating-indicators.csv',
+        'Customer-complaints.csv',
+      ][i],
+      translated.join('\n').trim(),
+    ]
+  }),
+)
+export function sampleFiles(a: Assessment, ar: boolean) {
+  if (!a.saudi) return a.files
+  const arNames = Object.keys(saudiSamples),
+    enNames = Object.keys(englishSamples)
+  return a.files.map((f) => {
+    const i = Math.max(arNames.indexOf(f.name), enNames.indexOf(f.name))
+    if (i < 0 || !f.sample) return f
+    const name = (ar ? arNames : enNames)[i]
+    return { ...extract(name, (ar ? saudiSamples : englishSamples)[name]), use: f.use }
+  })
 }

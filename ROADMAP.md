@@ -8,8 +8,8 @@
 | Analysis | Working | Transparent maturity, completion, coverage, corroboration, risk and priority. Twelve department views, interactive charts and a heatmap. |
 | Documents | Working within a known schema | Matched metrics from CSV, TXT, first-sheet XLSX and selectable-text PDFs. The user reviews excerpts. No OCR, unrestricted extraction or automated authentication of records. |
 | Decision support | Working | Rankings, SWOT prompts, assigned roles, estimated effort, a 30/60/90-day plan and local completion tracking. Export to HTML or browser print/PDF. |
-| Mizan | Simulated by default | Deterministic rules select relevant findings and guidance. Hypotheses, owners, impact ratings and thresholds are illustrative. |
-| Connected advice | Implemented, live call unverified | Server-only credentials. Optional generated summary and conversational advice with a local fallback. Requires access to a compatible OpenAI model. |
+| Mizan | Deterministic offline mode | Deterministic rules select relevant findings and guidance. Hypotheses, owners, impact ratings and thresholds are illustrative. |
+| Connected advice | Groq synthesis | Server-only credentials. Optional generated summary and conversational advice with a local fallback. Uses Groq GPT-OSS models when configured. |
 | English and Arabic | Working | Mirrored layouts, questions, controls, descriptions, guidance and report. Original company inputs, names and document excerpts retain their source language. |
 | Hosting | Prepared | Static page and optional Node/Vercel configuration. No public deployment, accounts or shared storage. |
 

@@ -1,7 +1,7 @@
 import { build } from 'esbuild'
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
-import consult from './api/consult.mjs'
+
 const source = await build({
   stdin: {
     contents:
@@ -17,7 +17,10 @@ const source = await build({
 })
 import { createRequire } from 'node:module'
 const module = { exports: {} }
-new Function('module', 'require', source.outputFiles[0].text)(module, createRequire(import.meta.url))
+new Function('module', 'require', source.outputFiles[0].text)(
+  module,
+  createRequire(import.meta.url),
+)
 const {
   blank,
   analyze,
@@ -74,10 +77,13 @@ const e = trace(sample, '1.0')[0]
 assert.equal(e.conflict, true)
 assert.equal(e.value, Math.round((80 / 185) * 100))
 assert.equal(e.line, 5)
-assert.equal(e.excerpt, readFileSync('samples/HR-monthly-report.csv', 'utf8').split(/\r?\n/)[e.line - 1])
 assert.equal(
-  extract('data.txt', 'Performance review completion: 92%\nUnknown,10\nForecast error,101%').observations
-    .length,
+  e.excerpt,
+  readFileSync('samples/HR-monthly-report.csv', 'utf8').split(/\r?\n/)[e.line - 1],
+)
+assert.equal(
+  extract('data.txt', 'Performance review completion: 92%\nUnknown,10\nForecast error,101%')
+    .observations.length,
   1,
 )
 sample.files[0].use = false
@@ -104,55 +110,6 @@ for (const ar of [true, false]) {
     assert.ok(!answer.includes('|'))
   }
 }
-console.log('Scoring, missing data, conditional scope, evidence, priority and simulated advice passed')
-const old = process.env.OPENAI_API_KEY
-const realFetch = global.fetch
-function call(method, body, origin = 'http://localhost') {
-  let status, payload
-  const res = {
-    writeHead(s) {
-      status = s
-    },
-    end(data) {
-      payload = JSON.parse(data)
-    },
-  }
-  return consult(
-    {
-      method,
-      body,
-      headers: { origin, host: 'localhost', 'content-type': 'application/json', 'x-mizan': 'consult' },
-    },
-    res,
-  ).then(() => [status, payload])
-}
-try {
-  delete process.env.OPENAI_API_KEY
-  assert.deepEqual(await call('GET'), [200, { available: false }])
-  process.env.OPENAI_API_KEY = 'test-placeholder-only'
-  assert.deepEqual(await call('GET'), [200, { available: true }])
-  assert.equal((await call('POST', {}))[0], 400)
-  assert.equal((await call('POST', {}, 'https://invalid.example'))[0], 403)
-  global.fetch = async (url, options) => {
-    assert.equal(url, 'https://api.openai.com/v1/responses')
-    assert.equal(JSON.parse(options.body).store, false)
-    assert.equal(options.headers.Authorization, 'Bearer test-placeholder-only')
-    return {
-      ok: true,
-      json: async () => ({
-        status: 'completed',
-        output: [{ type: 'message', content: [{ type: 'output_text', text: 'Verified response path' }] }],
-      }),
-    }
-  }
-  const body = { question: 'Which risk?', context: 'Fictional sample', language: 'English' }
-  assert.deepEqual(await call('POST', body), [200, { answer: 'Verified response path' }])
-  global.fetch = async () => ({ ok: false })
-  assert.equal((await call('POST', body))[0], 502)
-  assert.ok(!readFileSync('dist/index.html', 'utf8').includes('OPENAI_API_KEY'))
-  console.log('Server input, no-key, mock success, upstream failure and client isolation passed')
-} finally {
-  global.fetch = realFetch
-  if (old === undefined) delete process.env.OPENAI_API_KEY
-  else process.env.OPENAI_API_KEY = old
-}
+console.log(
+  'Scoring, missing data, conditional scope, evidence, priority and rule-based advice passed',
+)

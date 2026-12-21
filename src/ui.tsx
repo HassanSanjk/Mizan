@@ -60,7 +60,7 @@ export function LangButton() {
   return (
     <button onClick={toggle} className="lang">
       <Icon name="Globe" size={17} />
-      <span lang={ar ? 'en' : 'ar'}>{ar ? 'English' : 'العربية'}</span>
+      <span lang={ar ? 'en' : 'ar'}>{ar ? 'English' : 'Arabic'}</span>
     </button>
   )
 }
@@ -114,31 +114,34 @@ export function saveFile(name: string, data: string, type = 'text/csv') {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 5000)
 }
-export function Method() {
+import { MethodTable, Disclaimer } from './standards'
+export function Method({ enabled = true }: { enabled?: boolean }) {
   const { t } = useLang()
   return (
     <div className="prose">
+      <MethodTable />
+      <Disclaimer enabled={enabled} />
       <h3>{t('From an answer to a score|من الإجابة إلى الدرجة')}</h3>
       <p>
         {t(
-          'Rate each practice from 1 to 5. Subtract 1 and multiply by 25. A rating of 4 contributes 75 points. We average rated practices within a department, then average assessed departments equally before rounding.|قيّم كل ممارسة من ١ إلى ٥. اطرح ١ واضرب في ٢٥. يساوي التقييم ٤ درجة ٧٥. نحسب متوسط الممارسات المقيمة لكل قسم ثم متوسط الأقسام بأوزان متساوية قبل التقريب.',
+          'Rate each practice from 1 to 5. Subtract 1 and multiply by 25. A rating of 4 contributes 75 points. We average rated practices within a department, then average assessed departments equally before rounding.|قيّم كل ممارسة من 1 إلى 5. اطرح 1 واضرب في 25. يساوي التقييم 4 درجة 75. نحسب متوسط الممارسات المقيمة لكل إدارة ثم متوسط الإدارات بأوزان متساوية قبل التقريب.',
         )}
       </p>
       <p>
         {t(
-          'The nearest anchor sets the maturity level. Initial 0, Developing 25, Defined 50, Managed 75 and Optimized 100. Ties round up. Missing answers are Not Assessed.|يحدد أقرب مستوى درجة النضج. أولي ٠، قيد التطوير ٢٥، محدد ٥٠، مُدار ٧٥ ومحسّن ١٠٠. يُقرّب التعادل للأعلى. نعرض «لم يُقيّم» عند نقص المعلومات.',
+          'The nearest anchor sets the maturity level. Initial 0, Developing 25, Defined 50, Managed 75 and Optimized 100. Ties round up. Missing answers are Not Assessed.|يحدد أقرب مستوى درجة النضج. أولي 0، قيد التطوير 25، محدد 50، مُدار 75 ومحسّن 100. يُقرّب التعادل للأعلى. نعرض «لم يُقيّم» عند نقص المعلومات.',
         )}
       </p>
       <h3>{t('Coverage and evidence|التغطية والأدلة')}</h3>
       <p>
         {t(
-          'Coverage counts rated questions. Confidence is the share of ratings supported by a matching metric. Ratings of 4–5 need a passing metric, 1–2 a missed target. Level 3 stays unconfirmed. A missed target at 4–5 triggers review. Evidence never overrides a rating.|تقيس التغطية نسبة الأسئلة المقيمة. الثقة هي نسبة الإجابات المدعومة بمؤشر مطابق. تدعم النتيجة المحققة للهدف تقييم ٤–٥ والمتدنية تقييم ١–٢. يبقى المستوى ٣ غير مؤكد. نراجع التعارض دون تعديل التقييم.',
+          'Coverage counts rated questions. Confidence is the share of ratings supported by a matching metric. Ratings of 4–5 need a passing metric, 1–2 a missed target. Level 3 stays unconfirmed. A missed target at 4–5 triggers review. Evidence never overrides a rating.|تقيس التغطية نسبة الأسئلة المقيمة. الثقة هي نسبة الإجابات المدعومة بمؤشر مطابق. تدعم النتيجة المحققة للهدف تقييم 4–5 والمتدنية تقييم 1–2. يبقى المستوى 3 غير مؤكد. نراجع التعارض دون تعديل التقييم.',
         )}
       </p>
       <h3>{t('Risk and priority|المخاطر والأولوية')}</h3>
       <p>
         {t(
-          'Exposure is 6 minus the weakest rating, or 5 for a discrepancy. Multiply by department impact (1–5) for risk. High starts at 12, critical at 20. Priority is three times risk plus 4 minus effort (1–3). Discrepancies take priority at 100.|التعرض يساوي ٦ ناقص أدنى تقييم أو ٥ عند التعارض. نضربه بأثر القسم (١–٥) لحساب المخاطر. يبدأ المرتفع من ١٢ والحرج من ٢٠. الأولوية ثلاثة أضعاف المخاطر زائد ٤ ناقص الجهد (١–٣). أولوية التعارض ١٠٠.',
+          'Exposure is 6 minus the weakest rating, or 5 for a discrepancy. Multiply by department impact (1–5) for risk. High starts at 12, critical at 20. Priority is three times risk plus 4 minus effort (1–3). Discrepancies take priority at 100.|التعرض يساوي 6 ناقص أدنى تقييم أو 5 عند التعارض. نضربه بأثر الإدارة (1–5) لحساب المخاطر. يبدأ المرتفع من 12 والحرج من 20. الأولوية ثلاثة أضعاف المخاطر زائد 4 ناقص الجهد (1–3). أولوية التعارض 100.',
         )}
       </p>
       <p className="muted">

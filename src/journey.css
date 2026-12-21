@@ -1,0 +1,717 @@
+.featureGuide button {
+  width: 100%;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 24px 1fr 18px;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: var(--sm);
+  scroll-margin-top: 90px;
+}
+.featureGuide strong {
+  display: block;
+  color: var(--deep);
+  font-size: 1rem;
+  margin-bottom: 3px;
+}
+.featureGuide svg {
+  color: var(--accent);
+}
+.featureGuide button:hover {
+  background: var(--wash);
+}
+.pageTitle > div:first-child {
+  flex: 1 1 370px;
+}
+.pageTitle > div.pageTools {
+  gap: 8px;
+}
+.pageTitle .btn.compact {
+  padding-inline: 12px;
+}
+@media (max-width: 560px) {
+  .pageTitle > div.pageTools {
+    gap: 6px;
+  }
+  .pageTitle .pageTools .btn.compact {
+    font-size: 0.78rem;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+}
+@media (max-width: 440px) {
+  .pageTitle .pageTools .btn.compact svg {
+    display: none;
+  }
+}
+.tourStart {
+  margin-block: 14px -12px;
+}
+.tourStart button {
+  min-height: 40px;
+}
+.tour {
+  background: radial-gradient(ellipse at 78% 50%, #e2f4ef88, transparent 56%), var(--bg);
+  min-height: 100dvh;
+}
+.tourTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1370px;
+  padding: 22px 5%;
+  margin: auto;
+}
+.tourTop .inline {
+  gap: 22px;
+}
+.tourWrap {
+  max-width: 1160px;
+  width: 90%;
+  margin: auto;
+  padding: clamp(10px, 2.8vw, 42px) 0 60px;
+}
+.journey {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  overflow-x: auto;
+  padding: 5px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--soft) transparent;
+}
+.journey button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 9px;
+  font-size: var(--sm);
+  color: var(--muted);
+  font-weight: 600;
+  min-width: max-content;
+  padding: 0 7px;
+}
+.journey button:not(:last-child):after {
+  content: '';
+  position: absolute;
+  height: 1px;
+  width: 100%;
+  inset-inline-start: 50%;
+  top: 21px;
+  background: var(--soft);
+}
+.journey button span {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  z-index: 1;
+}
+.journey button[aria-current] {
+  color: var(--deep);
+}
+.journey button[aria-current] span {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px var(--tint);
+  color: white;
+}
+.tourGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr);
+  grid-template-rows: auto auto;
+  column-gap: 7%;
+  row-gap: 34px;
+  margin: clamp(34px, 5vw, 82px) 1% 0;
+  align-items: center;
+}
+.story {
+  align-self: end;
+}
+.stageTag,
+.tourInfo,
+.tourGoal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stageTag {
+  color: var(--deep);
+  font-weight: 650;
+  font-size: 0.94rem;
+}
+.stageTag bdi {
+  border-inline-start: 1px solid var(--soft);
+  padding-inline-start: 12px;
+  direction: inherit;
+  unicode-bidi: isolate;
+}
+.story h1 {
+  font-size: clamp(2.2rem, 3.6vw, 3.5rem);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  margin: 16px 0 20px;
+}
+.story h1:lang(ar) {
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.story > p {
+  font-size: clamp(1.04rem, 1.28vw, 1.22rem);
+  line-height: 1.78;
+}
+.tourInfo {
+  font-size: var(--sm);
+  color: var(--muted);
+  margin-top: 24px;
+  align-items: flex-start;
+}
+.tourInfo svg {
+  margin-top: 2px;
+}
+.tourDeep {
+  margin-top: 16px;
+  min-height: 42px;
+}
+.tourControls {
+  align-self: start;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tourControls .btn {
+  min-height: 52px;
+  padding-inline: 22px;
+}
+.scene {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow:
+    0 24px 60px -28px #17344b35,
+    0 3px 8px #16344508;
+  overflow: hidden;
+  min-width: 0;
+}
+.tourHero {
+  background: radial-gradient(ellipse at bottom left, #11625d, transparent 87%), var(--panel);
+  color: white;
+  padding: 30px 6% 0;
+}
+.tourHero .inline {
+  color: #92f4de;
+  font-size: var(--sm);
+  gap: 8px;
+}
+.scene h2 {
+  line-height: 1.4;
+  font-size: clamp(1.2rem, 1.65vw, 1.55rem);
+}
+.tourHero h2 {
+  margin: 12px 0 8px;
+}
+.network {
+  width: 100%;
+  max-height: 182px;
+}
+.scenePad,
+.analysisBox {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+.scenePad {
+  padding: clamp(21px, 2.6vw, 38px);
+}
+.scenePad p {
+  line-height: 1.7;
+}
+.tour input,
+.tour select,
+.tour summary,
+.tourTask {
+  scroll-margin-bottom: 110px;
+}
+.scene .badge {
+  justify-self: start;
+}
+.localAI {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--deep);
+  margin-block: 14px;
+  font-weight: 600;
+}
+.localAI input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--accent);
+  flex: none;
+}
+.tourGoal {
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  font-size: 0.96rem;
+}
+.tourGoal svg,
+.docFact strong,
+.tourTask strong,
+.finalTools svg,
+.toolsRow svg {
+  color: var(--accent);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: 10px;
+}
+.facts div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 12px;
+}
+.facts div + div {
+  border-inline-start: 1px solid var(--line);
+}
+.facts div:first-child {
+  padding-inline-start: 0;
+}
+.facts div:last-child {
+  padding-inline-end: 0;
+}
+.facts small {
+  color: var(--muted);
+}
+.facts strong {
+  font-size: clamp(1.16rem, 1.62vw, 1.6rem);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.scene .facts:last-of-type,
+.analysisBox > .facts {
+  background: var(--canvas);
+  padding: 18px;
+  border-radius: var(--radius);
+}
+.scenePad .field,
+.analysisBox .field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  font-size: var(--sm);
+  font-weight: 600;
+  align-content: end;
+}
+.field :is(select, input) {
+  font-size: 1rem;
+  min-height: 46px;
+  text-overflow: ellipsis;
+}
+.docFact {
+  padding: 14px 0;
+  border-block-end: 1px solid var(--line);
+}
+.docFact summary {
+  font-weight: 600;
+}
+.docFact summary strong {
+  float: inline-end;
+  margin-inline-start: 10px;
+}
+.docFact p {
+  padding: 12px;
+  margin-top: 10px;
+  background: var(--wash);
+  font-size: var(--sm);
+}
+.ratingKeys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.ratingKeys button {
+  min-height: 52px;
+  text-align: center;
+  border: 1px solid var(--soft);
+  border-radius: var(--radius);
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+.ratingKeys button[aria-pressed='true'] {
+  background: var(--deep);
+  color: white;
+  border-color: var(--deep);
+}
+.signed {
+  height: 16px;
+  background: #f6c792;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.signed i,
+.metricBars i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+.tourTask {
+  display: flex;
+  align-items: start;
+  gap: 14px;
+  cursor: pointer;
+  padding-block-start: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+.tourTask input {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  accent-color: var(--accent);
+  margin: 2px 0;
+}
+.tourTask strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.inputPair,
+.finalTools,
+.toolsRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.toolsRow {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.toolsRow button {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  font-size: var(--sm);
+}
+.toolsRow strong {
+  font-size: 1rem;
+}
+.toolsRow span {
+  color: var(--muted);
+}
+.finalTools button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 49px;
+  padding: 10px;
+  border-radius: var(--control);
+  border: 1px solid var(--line);
+  font-size: var(--sm);
+  font-weight: 600;
+}
+.analysisBox > .link,
+.analysisBox > .btn {
+  justify-self: start;
+}
+.analysisBox .budget {
+  background: var(--panel);
+  color: var(--on-dark);
+  border-radius: var(--card-radius);
+  padding: 22px;
+}
+.budget strong {
+  display: block;
+  color: white;
+  text-align: inherit;
+  font-size: clamp(1.5rem, 3vw, 2.05rem);
+  line-height: 1.5;
+}
+.budget bdi {
+  color: #8fead6;
+  font-size: 0.9rem;
+}
+.card:has(> .analysisBox) > .muted {
+  margin-block-start: 16px;
+}
+.metricBars {
+  display: grid;
+  gap: 16px;
+}
+.metricBars .between {
+  font-size: var(--sm);
+  font-weight: 600;
+}
+.metricBars > div > div:last-child {
+  background: var(--track);
+  height: 10px;
+  border-radius: 7px;
+  margin-top: 6px;
+}
+.metricBars > div:first-child i {
+  background: var(--navy-700);
+}
+.metricBars > div:nth-child(3) i {
+  background: var(--amber);
+}
+.deltaRow {
+  width: 100%;
+  font-size: var(--sm);
+  padding-block: 8px;
+  border-block-end: 1px solid var(--line);
+}
+.analysisBox:has(.deltaRow) {
+  row-gap: 11px;
+}
+.deltaRow bdi {
+  font-variant-numeric: tabular-nums;
+  color: var(--deep);
+  font-weight: 600;
+}
+.dash > .sidebar {
+  gap: 24px;
+}
+.dash .sideNav button {
+  min-height: 42px;
+}
+.dash .sideNav button:nth-child(8) {
+  margin-top: 6px;
+  padding-block-start: 13px;
+}
+.dash .sideNav button:nth-child(8)[aria-current] {
+  border-radius: 8px;
+}
+.drawer .sideNav button:nth-child(8),
+.drawer .sideNav button:last-child {
+  color: var(--ink);
+  margin-top: 0;
+  padding-block: 10px;
+}
+.drawer .sideNav button {
+  scroll-margin-top: 80px;
+}
+.drawer .sideNav button[aria-current] {
+  color: var(--deep);
+}
+@media (hover: hover) {
+  .journey button:hover span,
+  .finalTools button:hover,
+  .toolsRow button:hover,
+  .ratingKeys button[aria-pressed='false']:hover,
+  .deltaRow:hover {
+    background: var(--wash);
+    color: var(--deep);
+    border-color: var(--accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes present {
+    from {
+      opacity: 0.4;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .scene {
+    animation: present 230ms var(--ease);
+  }
+  .metricBars i {
+    transition: width 240ms var(--ease);
+  }
+}
+@media (max-width: 960px) {
+  .tourWrap {
+    width: 93%;
+  }
+  .tourGrid {
+    column-gap: 4%;
+  }
+  .tourControls .btn {
+    padding-inline: 14px;
+  }
+  .facts div {
+    padding-inline: 9px;
+  }
+  .journey button {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 800px) {
+  .tourWrap {
+    max-width: 610px;
+    padding: 5px 0 16px;
+    width: 92%;
+  }
+  .tourTop {
+    padding: 15px 4%;
+  }
+  .tourGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin: 23px 0 0;
+  }
+  .scene {
+    grid-area: auto;
+    border-radius: 17px;
+  }
+  .story h1 {
+    font-size: clamp(1.6rem, 5vw, 2.15rem);
+    margin: 9px 0;
+  }
+  .story > p {
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  .tourInfo,
+  .tourDeep {
+    margin-top: 10px;
+  }
+  .tourDeep {
+    min-height: 32px;
+  }
+  .tourControls {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg);
+    padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+    z-index: 2;
+    box-shadow: 0 -9px 15px -13px #0c203635;
+  }
+  .tourControls .primary {
+    flex: 1;
+  }
+  .tourControls .btn {
+    font-size: 0.93rem;
+    gap: 6px;
+    padding-inline: 11px;
+    min-height: 48px;
+  }
+  .tourTop .inline {
+    gap: 12px;
+  }
+  .journey {
+    grid-template-columns: repeat(7, minmax(96px, 1fr));
+  }
+  .journey:lang(ar) {
+    grid-template-columns: repeat(7, minmax(76px, 1fr));
+  }
+  .journey button {
+    font-size: 0.78rem;
+    min-width: 0;
+    padding: 0 2px;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .journey button span {
+    width: 35px;
+    height: 35px;
+  }
+  .journey button:not(:last-child):after {
+    top: 17px;
+  }
+  .toolsRow {
+    grid-template-columns: 1fr;
+  }
+  .tourHero {
+    padding: 20px 20px 0;
+  }
+  .network {
+    max-height: 138px;
+  }
+}
+@media (max-width: 560px) {
+  .tourTop .brand {
+    font-size: 1.1rem;
+    gap: 6px;
+  }
+  .tourTop .brand svg {
+    width: 28px;
+  }
+  .tourTop .lang svg,
+  .tourTop .btn svg {
+    display: none;
+  }
+  .tourTop .btn.compact {
+    padding: 8px 11px;
+    min-height: 40px;
+  }
+  .tourTop .inline,
+  .pageTools {
+    gap: 8px;
+  }
+  .tourTop .lang {
+    padding-inline: 0;
+  }
+  .tourGrid {
+    margin-top: 14px;
+    gap: 14px;
+  }
+  .scenePad {
+    padding: 18px;
+    gap: 14px;
+  }
+  .scene .facts:last-of-type,
+  .analysisBox > .facts {
+    padding: 13px 10px;
+  }
+  .facts strong {
+    font-size: 1.13rem;
+  }
+  .facts small {
+    font-size: 0.77rem;
+  }
+  .facts div {
+    padding-inline: 7px;
+  }
+  .finalTools {
+    gap: 8px;
+  }
+  .finalTools button {
+    font-size: 0.8rem;
+    padding: 7px;
+    gap: 6px;
+  }
+  .analysisBox {
+    gap: 14px;
+  }
+  .dash .inputPair {
+    grid-template-columns: 1fr;
+  }
+  .pageTools .btn.compact {
+    font-size: 0.78rem;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 365px) {
+  .tourTop .brand em,
+  .tourControls .btn:not(.primary) svg {
+    display: none;
+  }
+  .tourTop .inline {
+    gap: 7px;
+  }
+  .tourControls {
+    gap: 7px;
+  }
+  .tourControls .btn {
+    font-size: 0.85rem;
+  }
+}

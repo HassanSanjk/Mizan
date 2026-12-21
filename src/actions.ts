@@ -5,8 +5,8 @@ export const actions = [
     'Test an absence. Confirm that each critical decision has a working backup.|اختبر غياب المسؤول وتأكد من وجود بديل فعّال لكل قرار حاسم.',
   ],
   [
-    'Run catch-up reviews. Ask managers for sign-off and record outstanding cases weekly.|أجرِ التقييمات المتأخرة ووثّق الاعتمادات والحالات المفتوحة أسبوعيًا.',
-    'Audit signed reviews against the eligible roster. Agree on a quarterly follow-up.|دقّق التقييمات مقابل قائمة المستحقين واتفق على متابعة فصلية.',
+    'Run catch-up reviews. Ask managers for sign-off and record outstanding cases weekly.|استكمل جلسات تقييم الأداء، واطلب اعتماد المديرين، وحدّث قائمة التقييمات المتبقية أسبوعيًا.',
+    'Audit signed reviews against the eligible roster. Agree on a quarterly follow-up.|طابق التقييمات المعتمدة مع قائمة الموظفين، وحدّد موعدًا للمراجعة كل ثلاثة أشهر.',
   ],
   [
     'Review exceptions with budget owners before the next close.|راجع الاستثناءات مع مسؤولي الميزانية قبل الإقفال القادم.',

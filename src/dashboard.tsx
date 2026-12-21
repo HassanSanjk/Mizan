@@ -14,19 +14,26 @@ import {
 import { Bar } from './charts'
 import { levels, effort } from './catalog'
 import { Brand, Dialog, Icon, LangButton, Method, saveFile, useLang } from './ui'
-import { Nav, navigation } from './home'
+import { Nav, navigation, featureNotes } from './home'
 import { Charts } from './charts'
-import { Consultant, askServer } from './consultant'
+import { Consultant } from './consultant'
 import { DepartmentList, Detail, Lists, Swot, Heatmap, Roadmap, type Data } from './insights'
+import { GuidedTour } from './tour'
+import { Brief, Simulator, Team } from './decision'
 import { EvidenceView } from './evidence'
 
-function Report({ data, text, source }: { data: Data; text: string; source: string }) {
+import { MethodTable, Readiness, Clause, Disclaimer, Scale } from './standards'
+import { iso } from './data/standards'
+import { Narrative, FirstActions, useReport } from './synthesis'
+import { localized } from './analysis'
+function Report({ data, analysis }: { data: Data; analysis: ReturnType<typeof useReport> }) {
+  const { text, source, controls } = analysis
   const { t } = useLang(),
     { a, s } = data,
     p = a.profile
   function download() {
     const copy = document.querySelector('.paper')!.cloneNode(true) as HTMLElement
-    copy.querySelectorAll('button,input').forEach((b) => b.remove())
+    copy.querySelectorAll('button,input,.noPrint').forEach((b) => b.remove())
     const html =
       '<!doctype html><html dir="' +
       document.dir +
@@ -41,12 +48,18 @@ function Report({ data, text, source }: { data: Data; text: string; source: stri
   }
   return (
     <>
+      {controls}
       <div className="between noPrint reportButtons">
         <button className="btn" onClick={download}>
           <Icon name="Download" />
           {t('Download HTML|تحميل HTML')}
         </button>
-        <button className="btn primary" onClick={() => window.print()}>
+        <button
+          className="btn primary"
+          onClick={() => {
+            void document.fonts.ready.then(() => window.print())
+          }}
+        >
           <Icon name="Printer" />
           {t('Print or save PDF|طباعة أو حفظ PDF')}
         </button>
@@ -54,7 +67,7 @@ function Report({ data, text, source }: { data: Data; text: string; source: stri
       <div className="paper card">
         <div className="reportHead">
           <Brand />
-          <span>{t('01   /   Overview|٠١   /   نظرة عامة')}</span>
+          <span>{t('01   /   Overview|01   /   نظرة عامة')}</span>
         </div>
         <h2>{t('Executive assessment report|تقرير التقييم التنفيذي')}</h2>
         <h3>
@@ -66,7 +79,7 @@ function Report({ data, text, source }: { data: Data; text: string; source: stri
         </p>
         {(a.demo || a.files.some((f) => f.sample && f.use)) && (
           <p className="accent">
-            {t('Contains fictional demonstration data.|يشمل بيانات عرض افتراضية.')}
+            {t('Contains fictional demonstration data.|يشمل بيانات عرض تجريبية.')}
           </p>
         )}
         <div className="reportStats">
@@ -81,7 +94,7 @@ function Report({ data, text, source }: { data: Data; text: string; source: stri
             {s.rated}/{s.ids.length} {t('rated|مقيّم')}
           </div>
           <div>
-            {t('Evidence confidence|الثقة بالأدلة')}
+            {t('Evidence confidence|نسبة التقييمات المدعومة')}
             <b>{s.confidence === null ? '—' : s.confidence + '%'}</b>
             {s.backed}/{s.rated} {t('supported|مدعوم')}
           </div>
@@ -90,8 +103,9 @@ function Report({ data, text, source }: { data: Data; text: string; source: stri
           {t('Executive summary|الملخص التنفيذي')} · {source}
         </h3>
         <p>{text}</p>
+        <Scale score={s.score} />
         <div className="reportRow">
-          <b>{t('Department|القسم')}</b>
+          <b>{t('Department|الإدارة')}</b>
           <b>{t('Score|الدرجة')}</b>
           <b>{t('Risk|المخاطر')}</b>
           <b>{t('Rated|المقيّم')}</b>
@@ -111,12 +125,12 @@ function Report({ data, text, source }: { data: Data; text: string; source: stri
         ))}
         <p className="reportFoot">
           {t(
-            'Each assessed department has equal weight. Missing ratings are excluded. Risk combines the impact of disruption with the weakest rated practice. A discrepancy takes priority for investigation.|تتساوى أوزان الأقسام المقيمة وتُستبعد الإجابات الناقصة. تجمع المخاطر بين الأثر وأدنى تقييم. للتعارض أولوية في المراجعة.',
+            'Each assessed department has equal weight. Missing ratings are excluded. Risk combines the impact of disruption with the weakest rated practice. A discrepancy takes priority for investigation.|تتساوى أوزان الإدارات التي شملها التقييم وتُستبعد الإجابات الناقصة. تجمع المخاطر بين الأثر وأدنى تقييم. للتعارض أولوية في المراجعة.',
           )}
         </p>
         <div className="reportHead nextPage">
           <Brand />
-          <span>{t('02   /   Findings|٠٢   /   النتائج')}</span>
+          <span>{t('02   /   Findings|02   /   النتائج')}</span>
         </div>
         <h2>{t('Key findings and sources|أهم النتائج والمصادر')}</h2>
         {!s.gaps.length && (
@@ -135,11 +149,12 @@ function Report({ data, text, source }: { data: Data; text: string; source: stri
               </span>
             </div>
             <p>{finding(r, t)}</p>
+            <Clause a={a} id={r.weakest.id} />
             {r.weakest.evidence.length > 0 && (
               <small>
                 {r.weakest.evidence
                   .map((e) => e.file + ' #' + e.line + ' · ' + t(e.label) + ' ' + e.value + '%')
-                  .join(', ')}
+                  .join(t(', |، '))}
               </small>
             )}
             <p>
@@ -148,39 +163,50 @@ function Report({ data, text, source }: { data: Data; text: string; source: stri
           </article>
         ))}
         <h3>{t('Strong practices|الممارسات القوية')}</h3>
+        {!s.strengths.length && (
+          <p>
+            {t(
+              'No practices rated 4–5 without conflicting evidence.|لا توجد ممارسات بتقييم 4 أو 5 دون تعارض مع السجلات.',
+            )}
+          </p>
+        )}
         {s.strengths.slice(0, 5).map((x) => (
           <p key={x.item.id}>
             {t(x.item.question)} · {x.item.rating}/5
           </p>
         ))}
+        <Narrative analysis={analysis} a={a} s={s} />
+        <Readiness a={a} s={s} />
         <h3>{t('Method|المنهجية')}</h3>
+        <MethodTable />
         <p>
           {t(
-            'The overall score averages assessed department means. Each practice contributes (rating − 1) × 25. A dash means Not Assessed. Evidence confidence counts ratings supported by a matched metric. Diagnostic use only. No certification or industry comparison.|النتيجة العامة هي متوسط الأقسام المقيمة. نقاط الممارسة (التقييم − ١) × ٢٥. الشرطة تعني لم يُقيّم. الثقة هي نسبة التقييمات المدعومة بمؤشر مطابق. للاستخدام التشخيصي فقط دون اعتماد أو مقارنة قطاعية.',
+            'The overall score averages assessed department means. Each practice contributes (rating − 1) × 25. A dash means Not Assessed. Evidence confidence counts ratings supported by a matched metric. Diagnostic use only. No certification or industry comparison.|النتيجة العامة هي متوسط درجات الإدارات التي شملها التقييم. تُحوّل الدرجات من 1 إلى 5 إلى نقاط من 0 إلى 100، بفارق 25 نقطة بين كل مستويين. تشير العلامة (—) إلى غياب التقييم. وتوضّح نسبة التقييمات المدعومة عدد التقييمات التي تؤيدها السجلات من إجمالي التقييمات.',
           )}
         </p>
         {s.gaps.length > 0 && (
           <>
             <div className="reportHead nextPage">
               <Brand />
-              <span>{t('03   /   Roadmap|٠٣   /   خطة التحسين')}</span>
+              <span>{t('03   /   Roadmap|03   /   خطة التحسين')}</span>
             </div>
-            <h2>{t('90-day improvement roadmap|خطة التحسين خلال ٩٠ يومًا')}</h2>
+            <h2>{t('90-day improvement roadmap|خطة التحسين خلال 90 يومًا')}</h2>
             <p>
               {t(
-                'Review these proposed assignments with the department leads. Track progress at each checkpoint.|راجع المسؤوليات المقترحة مع مديري الأقسام وتابع التقدم في كل مرحلة.',
+                'Review these proposed assignments with the department leads. Track progress at each checkpoint.|راجع المسؤوليات المقترحة مع مديري الإدارات وتابع التقدم في كل مرحلة.',
               )}
             </p>
             {s.gaps.slice(0, 5).map((r, i) => (
               <article key={r.d} className="printTask">
                 <div className="between">
                   <b>
-                    {i + 1}. {t(r.short)} · {t(r.owner)}
+                    {i + 1}. {t(r.short)} · {a.owners?.[r.d] || t(r.owner)}
                   </b>
                   <small>
                     {t('Effort|الجهد')} · {t(effort[r.effort])}
                   </small>
                 </div>
+                <Clause a={a} id={r.weakest.id} />
                 {phases.map((l, k) => (
                   <div key={k}>
                     <strong>{t(l)}</strong>
@@ -194,6 +220,10 @@ function Report({ data, text, source }: { data: Data; text: string; source: stri
             ))}
           </>
         )}
+        {!analysis.live && <FirstActions analysis={analysis} />}
+        <footer>
+          <Disclaimer enabled={iso(a)} />
+        </footer>
       </div>
     </>
   )
@@ -215,23 +245,34 @@ export function Dashboard({
   edit: () => void
 }) {
   const { t, ar } = useLang()
-  const [page, setPage] = useState(initial[0]),
+  const [tour, setTour] = useState(initial[0] === -1 || /^#tour(-en)?$/.test(location.hash))
+  const [chapter, setChapter] = useState(0)
+  const [trial, setTrial] = useState({
+    file: 0,
+    rate: 4,
+    tasks: [false, false, false],
+    cost: '150',
+  })
+  function toggleTour(active: boolean) {
+    const hash = active ? (a.saudi ? '#tour' : '#tour-en') : a.saudi ? '#saudi' : '#demo'
+    history.replaceState(null, '', location.href.split('#')[0] + hash)
+    setTour(active)
+    window.scrollTo(0, 0)
+  }
+  const [page, setPage] = useState(Math.max(0, initial[0])),
     [department, setDepartment] = useState(initial[1])
-  const [modal, setModal] = useState(''),
-    [live, setLive] = useState(false),
-    [busy, setBusy] = useState(false)
-  const [ai, setAi] = useState({ key: '', text: '' }),
-    [failure, setFailure] = useState(false)
+  const [modal, setModal] = useState('')
+  const profile = localized(a, ar).profile
+  const view = { ...a, profile }
   const s = analyze(a),
-    p = a.profile
+    p = profile
   const select = (d: number) => setDepartment(d)
   const r = s.rows.find((x) => x.d === department)
   const data = { a, s, update, select }
-  const key = JSON.stringify([ar, a.answers, a.files, p, a.scope, a.mode])
-  const generated = ai.key === key
-  const text = generated ? ai.text : summary(a, s, t)
-  const source = generated ? 'OpenAI' : t('Simulated AI|محاكاة الذكاء الاصطناعي')
-  const title = page === 0 ? t('Executive dashboard|لوحة القيادة التنفيذية') : t(navigation[page][0])
+  const analysis = useReport(a, s, tour)
+  const { text, source, controls } = analysis
+  const title =
+    page === 0 ? t('Executive dashboard|لوحة المؤشرات التنفيذية') : t(navigation[page][0])
   const first = s.gaps[0]
   function go(i: number) {
     setPage(i)
@@ -240,33 +281,10 @@ export function Dashboard({
     window.scrollTo(0, 0)
   }
   useEffect(() => {
+    if (tour) return
     document.title = title + ' · Mizan AI'
     document.querySelector<HTMLElement>('.dash h1')?.focus({ preventScroll: true })
-  }, [title])
-  useEffect(() => {
-    if (!document.querySelector('meta[name="mizan-static"]') && location.protocol.startsWith('http'))
-      fetch('/api/consult')
-        .then((r) => r.json())
-        .then((json) => setLive(!!json.available))
-        .catch(() => {})
-  }, [])
-  async function generate() {
-    setBusy(true)
-    setFailure(false)
-    try {
-      const text = await askServer(
-        'Write a brief executive summary with a priority, supporting evidence and recommendation.',
-        a,
-        s,
-        t,
-        ar,
-      )
-      setAi({ key, text })
-    } catch {
-      setFailure(true)
-    }
-    setBusy(false)
-  }
+  }, [title, tour])
   const actions = (
     <>
       <button onClick={() => setModal('method')}>
@@ -298,7 +316,7 @@ export function Dashboard({
           <button className="link" onClick={() => select(first.d)}>
             {t(
               first.conflict
-                ? 'Review discrepancy|مراجعة التعارض'
+                ? 'Review discrepancy|مراجعة الفجوة'
                 : 'Review top finding|مراجعة أهم نتيجة',
             )}
             <Icon name="ArrowRight" size={16} className="dir" />
@@ -309,26 +327,29 @@ export function Dashboard({
           <Icon name="MessageCircle" size={16} />
         </button>
       </div>
-      {live && (
-        <div className="small muted">
-          <button className="link" onClick={generate} disabled={busy}>
-            {busy ? t('Generating…|جارٍ الإنشاء…') : t('Generate with OpenAI|إنشاء عبر OpenAI')}
-          </button>{' '}
-          ·{' '}
-          {t(
-            'Sends company context and assessment metrics to OpenAI.|يرسل بيانات المؤسسة ومقاييس التقييم إلى OpenAI.',
-          )}
-        </div>
-      )}
-      {failure && (
-        <p role="alert">
-          {t(
-            'Unable to generate a new summary. Check the server connection and retry.|تعذر إنشاء ملخص جديد. تحقق من اتصال الخادم وأعد المحاولة.',
-          )}
-        </p>
-      )}
+      {controls}
     </section>
   )
+  if (tour && a.demo)
+    return (
+      <GuidedTour
+        trialState={trial}
+        change={setTrial}
+        saudi={!!a.saudi}
+        home={home}
+        step={chapter}
+        jump={setChapter}
+        open={(i, d, finished) => {
+          go(i)
+          if (d !== undefined) select(d)
+          if (finished) {
+            setChapter(0)
+            setTrial({ file: 0, rate: 4, tasks: [false, false, false], cost: '150' })
+          }
+          toggleTour(false)
+        }}
+      />
+    )
   return (
     <div className="dash">
       <a className="skip" href="#content">
@@ -353,7 +374,7 @@ export function Dashboard({
               <Icon name="Building2" />
             </span>
             <bdi>{p.name}</bdi>
-            {a.demo && <span className="badge green">{t('Fictional demo|عرض افتراضي')}</span>}
+            {a.demo && <span className="badge green">{t('Fictional demo|عرض تجريبي')}</span>}
           </div>
           <div className="inline">
             <LangButton />
@@ -378,15 +399,33 @@ export function Dashboard({
             <div>
               <h1 tabIndex={-1}>{title}</h1>
               <p>
-                {t(modes[a.mode])} · {t(p.industry)} · {p.country}
+                {page === 0 ? (
+                  <>
+                    {t(modes[a.mode])} · {t(p.industry)} · {p.country}
+                  </>
+                ) : (
+                  t(featureNotes[page])
+                )}
               </p>
             </div>
-            {page !== 6 && (
-              <button className="btn compact" onClick={() => go(6)}>
-                <Icon name="Download" size={16} />
-                {t('Export report|تصدير التقرير')}
+            <div className="inline wrap pageTools">
+              {a.demo && (
+                <button className="btn primary compact" onClick={() => toggleTour(true)}>
+                  <Icon name="CirclePlay" size={17} />
+                  {chapter ? t('Resume tour|متابعة الجولة') : t('Guided tour|جولة إرشادية')}
+                </button>
+              )}
+              <button className="btn compact" onClick={() => setModal('tools')}>
+                <Icon name="Compass" size={16} />
+                {t('Feature guide|دليل المزايا')}
               </button>
-            )}
+              {page !== 6 && (
+                <button className="btn compact" onClick={() => go(6)}>
+                  <Icon name="Download" size={16} />
+                  {t('Export report|تصدير التقرير')}
+                </button>
+              )}
+            </div>
           </div>
           {!a.demo && a.files.some((f) => f.sample && f.use) && (
             <div className="notice warning">
@@ -413,7 +452,7 @@ export function Dashboard({
                     s.coverage,
                   ],
                   [
-                    t('Evidence confidence|الثقة بالأدلة'),
+                    t('Evidence confidence|نسبة التقييمات المدعومة'),
                     s.confidence === null ? '—' : s.confidence + '%',
                     s.backed + '/' + s.rated + ' ' + t('supported|مدعومة'),
                     s.confidence ?? 0,
@@ -430,6 +469,27 @@ export function Dashboard({
                 ))}
               </section>
               {insight}
+              <div className="card">
+                <Narrative analysis={analysis} a={a} s={s} />
+              </div>
+              <Readiness a={a} s={s} select={select} />
+              <div className="toolsRow">
+                {[9, 8, 10].map((i) => (
+                  <button key={i} className="card" onClick={() => go(i)}>
+                    <Icon name={navigation[i][1]} />
+                    <strong>{t(navigation[i][0])}</strong>
+                    <span>
+                      {t(
+                        i === 9
+                          ? 'Compare scores over time and review priorities|قارن النتائج بمرور الوقت وراجع الأولويات'
+                          : i === 8
+                            ? 'Model a change in cost or maturity|اختبر تغيّر التكلفة أو النضج'
+                            : 'Assign a lead and collect ratings|عيّن مسؤولًا واجمع التقييمات',
+                      )}
+                    </span>
+                  </button>
+                ))}
+              </div>
               <Lists {...data} />
               <div className="pair">
                 <Heatmap {...data} />
@@ -439,7 +499,7 @@ export function Dashboard({
                 <div className="between">
                   <h2>{t('Improvement opportunities|فرص التحسين')}</h2>
                   <button className="link" onClick={() => go(3)}>
-                    {t('View 90-day plan|عرض خطة ٩٠ يومًا')}
+                    {t('View 90-day plan|عرض خطة 90 يومًا')}
                     <Icon name="ArrowRight" className="dir" size={16} />
                   </button>
                 </div>
@@ -447,7 +507,7 @@ export function Dashboard({
                   <button className="rowButton" key={r.d} onClick={() => select(r.d)}>
                     <Icon name={r.icon} />
                     <span>
-                      {t(r.owner)} · {t(r.outcome)}
+                      {a.owners?.[r.d] || t(r.owner)} · {t(r.outcome)}
                     </span>
                     <Icon name="ChevronRight" className="dir" />
                   </button>
@@ -459,6 +519,9 @@ export function Dashboard({
           {page === 2 && (
             <>
               {insight}
+              <div className="card">
+                <Narrative analysis={analysis} a={a} s={s} />
+              </div>
               <Lists {...data} />
               <div className="pair">
                 <Heatmap {...data} />
@@ -466,7 +529,18 @@ export function Dashboard({
               </div>
             </>
           )}
-          {page === 3 && <Roadmap {...data} />}
+          {page === 3 && (
+            <>
+              <section className="card">
+                {analysis.live ? (
+                  <Narrative analysis={analysis} a={a} s={s} />
+                ) : (
+                  <FirstActions analysis={analysis} />
+                )}
+              </section>
+              <Roadmap {...data} />
+            </>
+          )}
           {page === 4 && (
             <section className="card">
               <EvidenceView a={a} update={update} open={select} />
@@ -481,7 +555,7 @@ export function Dashboard({
                   </h2>
                   <p>
                     {t(
-                      'Select any department to edit individual ratings.|اختر قسمًا لتعديل التقييمات الفردية.',
+                      'Select any department to edit individual ratings.|اختر إدارة لتعديل التقييمات الفردية.',
                     )}
                   </p>
                 </div>
@@ -493,8 +567,11 @@ export function Dashboard({
               <DepartmentList {...data} />
             </>
           )}
-          {page === 6 && <Report data={data} text={text} source={source} />}
-          {page === 7 && <Consultant a={a} s={s} live={live} />}
+          {page === 6 && <Report data={{ ...data, a: view }} analysis={analysis} />}
+          {page === 8 && <Simulator {...data} />}
+          {page === 9 && <Brief {...data} go={go} />}
+          {page === 10 && <Team {...data} />}
+          {page === 7 && <Consultant key={String(ar)} a={view} s={s} />}
         </div>
       </main>
       {r && (
@@ -508,6 +585,7 @@ export function Dashboard({
             (
               {
                 menu: 'Navigation|القائمة',
+                tools: 'Feature guide|دليل المزايا',
                 method: 'Scoring methodology|منهجية التقييم',
                 reset: a.demo ? 'Reset demo?|إعادة ضبط العرض؟' : 'Delete assessment?|حذف التقييم؟',
                 profile: 'Company profile|ملف المؤسسة',
@@ -516,26 +594,43 @@ export function Dashboard({
           )}
           close={() => setModal('')}
         >
+          {modal === 'tools' && (
+            <div className="featureGuide">
+              {[5, 4, 0, 1, 2, 8, 3, 10, 9, 7, 6].map((i) => (
+                <button key={i} onClick={() => go(i)}>
+                  <Icon name={navigation[i][1]} />
+                  <span>
+                    <strong>{t(navigation[i][0])}</strong>
+                    {t(featureNotes[i])}
+                  </span>
+                  <Icon name="ChevronRight" className="dir" />
+                </button>
+              ))}
+            </div>
+          )}
           {modal === 'menu' && (
             <div className="drawer">
               <Nav page={page} go={go} />
               <div className="sideActions">{actions}</div>
             </div>
           )}
-          {modal === 'method' && <Method />}
+          {modal === 'method' && <Method enabled={iso(a)} />}
           {modal === 'profile' && (
             <div className="prose">
               <h3>{p.name}</h3>
               {a.saudi && (
                 <p>
-                  {t('Fictional company · Riyadh, Jeddah and Dammam|شركة افتراضية · الرياض وجدة والدمام')}
+                  {t(
+                    'Fictional company · Riyadh, Jeddah and Dammam|شركة افتراضية · الرياض وجدة والدمام',
+                  )}
                 </p>
               )}
               <p>
-                {t(p.industry)} · {p.country} {a.demo ? t('· 3 branches|· ٣ فروع') : ''}
+                {t(p.industry)} · {p.country} {a.demo ? t('· 3 branches|· 3 فروع') : ''}
               </p>
               <p>
-                {p.employees} {t('employees|موظفين')} · {p.years} {t('years|سنوات')} · {t(p.revenue)}
+                {p.employees} {t('employees|موظفين')} · {p.years} {t('years|سنوات')} ·{' '}
+                {t(p.revenue)}
               </p>
               <p>
                 {t(p.structure)} · {t(p.model)}
@@ -568,7 +663,6 @@ export function Dashboard({
                   className="btn danger"
                   onClick={() => {
                     go(0)
-                    setAi({ key: '', text: '' })
                     reset()
                   }}
                 >

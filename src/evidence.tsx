@@ -1,3 +1,5 @@
+import { englishSamples } from './engine'
+import { digits } from './analysis'
 import { useState } from 'react'
 import { Icon, useLang, saveFile } from './ui'
 import {
@@ -19,7 +21,9 @@ type PDFModule = {
       numPages: number
       getPage: (
         p: number,
-      ) => Promise<{ getTextContent: () => Promise<{ items: { str?: string; hasEOL?: boolean }[] }> }>
+      ) => Promise<{
+        getTextContent: () => Promise<{ items: { str?: string; hasEOL?: boolean }[] }>
+      }>
     }>
     destroy: () => Promise<void>
   }
@@ -134,26 +138,30 @@ export function EvidenceView({
       errors: string[] = []
     for (const file of files) {
       try {
-        if (file.size > 2000000 || !/\.(csv|txt|xlsx|pdf)$/i.test(file.name) || next.length >= 15)
+        if (
+          file.size > 2000000 ||
+          !/\.(csv|txt|xlsx|pdf)$/i.test(digits(file.name)) ||
+          next.length >= 15
+        )
           throw Error()
-        if (next.some((x) => x.name === file.name)) {
+        if (next.some((x) => x.name === digits(file.name))) {
           errors.push(
-            file.name +
+            digits(file.name) +
               t(
                 ' is already here. Remove it before importing another version.| موجود مسبقًا. أزله قبل إضافة نسخة جديدة.',
               ),
           )
           continue
         }
-        const text = /\.xlsx$/i.test(file.name)
+        const text = /\.xlsx$/i.test(digits(file.name))
           ? await worksheet(file)
-          : /\.pdf$/i.test(file.name)
+          : /\.pdf$/i.test(digits(file.name))
             ? await pdfText(file)
             : await file.text()
-        const parsed = extract(file.name, text)
+        const parsed = extract(digits(file.name), text)
         if (!parsed.observations.length) {
           errors.push(
-            file.name +
+            digits(file.name) +
               t(
                 ' has no recognized metrics. Use a label and a percentage from the format guide.| لا يحتوي على مؤشرات معروفة. استخدم التسمية والنسبة في دليل التنسيق.',
               ),
@@ -163,9 +171,9 @@ export function EvidenceView({
         next.push(parsed)
       } catch {
         errors.push(
-          file.name +
+          digits(file.name) +
             t(
-              ' could not be read. Try a CSV or text file under 2 MB. Limit 15 files.| تعذّرت قراءته. استخدم ملف CSV أو نصًا أصغر من ٢ م.ب. بحد أقصى ١٥ ملفًا.',
+              ' could not be read. Try a CSV or text file under 2 MB. Limit 15 files.| تعذّرت قراءته. استخدم ملف CSV أو نصًا أصغر من 2 م.ب. بحد أقصى 15 ملفًا.',
             ),
         )
       }
@@ -194,7 +202,7 @@ export function EvidenceView({
         <h3>{t('Add supporting documents|أضف مستندات داعمة')}</h3>
         <p>
           {t(
-            'CSV, TXT, XLSX or text PDF · Up to 2 MB per file. Mizan saves matched rows in this browser.|CSV أو TXT أو XLSX أو PDF نصي · حتى ٢ م.ب لكل ملف. تُحفظ الصفوف المطابقة في هذا المتصفح.',
+            'CSV, TXT, XLSX or text PDF · Up to 2 MB per file. Mizan saves matched rows in this browser.|CSV أو TXT أو XLSX أو PDF نصي · حتى 2 م.ب لكل ملف. تُحفظ الصفوف المطابقة في هذا المتصفح.',
           )}
         </p>
         <label className="btn compact">
@@ -237,7 +245,7 @@ export function EvidenceView({
         <summary>{t('Format guide and sample reports|دليل التنسيق ونماذج التقارير')}</summary>
         <p>
           {t(
-            'Use one metric per line with percentage points from 0 to 100, for example “Performance review completion,43%”. In Excel, put the label in column A and the number 43 in B on the first sheet. For a text PDF, use the same comma or colon on one line, up to 30 pages. Scans need manual transcription. These are illustrative thresholds. A file can contribute up to 50 recognized rows.|استخدم مؤشرًا في كل سطر ونسبة من ٠ إلى ١٠٠ مثل «إنجاز تقييم الأداء,43%». في أول ورقة إكسل اكتب الاسم في A والرقم 43 في B. استخدم الفاصلة نفسها في ملفات PDF النصية حتى ٣٠ صفحة. لا تُقرأ الصور. الحدود توضيحية. يُقرأ حتى ٥٠ صفًا مطابقًا لكل ملف.',
+            'Use one metric per line with percentage points from 0 to 100, for example “Performance review completion,43%”. In Excel, put the label in column A and the number 43 in B on the first sheet. For a text PDF, use the same comma or colon on one line, up to 30 pages. Scans need manual transcription. These are illustrative thresholds. A file can contribute up to 50 recognized rows.|استخدم مؤشرًا في كل سطر ونسبة من 0 إلى 100 مثل «إنجاز تقييم الأداء,43%». في أول ورقة إكسل اكتب الاسم في A والرقم 43 في B. استخدم الفاصلة نفسها في ملفات PDF النصية حتى 30 صفحة. لا تُقرأ الصور. الحدود توضيحية. يُقرأ حتى 50 صفًا مطابقًا لكل ملف.',
           )}
         </p>
         {metrics.map(([m, , goal, sign]) => (
@@ -249,8 +257,15 @@ export function EvidenceView({
           </div>
         ))}
         <h4>{t('Download fictional samples|تحميل نماذج افتراضية')}</h4>
-        {Object.entries((a.demo ? a.saudi : ar) ? saudiSamples : samples).map(([name, text]) => (
-          <button type="button" className="rowButton" key={name} onClick={() => saveFile(name, text)}>
+        {Object.entries(
+          a.saudi ? (ar ? saudiSamples : englishSamples) : ar ? saudiSamples : samples,
+        ).map(([name, text]) => (
+          <button
+            type="button"
+            className="rowButton"
+            key={name}
+            onClick={() => saveFile(name, text)}
+          >
             <Icon name="FileSpreadsheet" />
             <bdi>{name}</bdi>
             <Icon name="Download" />
@@ -270,7 +285,11 @@ export function EvidenceView({
         <article className="source" key={f.name}>
           <div className="between">
             <label className="inline">
-              <input type="checkbox" checked={f.use} onChange={() => change(i, { ...f, use: !f.use })} />
+              <input
+                type="checkbox"
+                checked={f.use}
+                onChange={() => change(i, { ...f, use: !f.use })}
+              />
               <bdi>{f.name}</bdi>
             </label>
             <button
@@ -306,7 +325,8 @@ export function EvidenceView({
                   </b>
                   <span
                     className={
-                      'badge ' + (status === t('Discrepancy|تعارض') ? 'red' : e?.support ? 'green' : '')
+                      'badge ' +
+                      (status === t('Discrepancy|تعارض') ? 'red' : e?.support ? 'green' : '')
                     }
                   >
                     {status}

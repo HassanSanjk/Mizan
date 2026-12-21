@@ -63,16 +63,16 @@ export const departments = [
     impact: 5,
     effort: 1,
     cause:
-      'Managers may lack clear deadlines or a shared completion register.|قد يفتقر المديرون إلى مواعيد واضحة أو سجل موحد للإنجاز.',
+      'Managers may lack clear deadlines or a shared completion register.|قد تتأخر التقييمات لغياب مواعيد محددة أو سجل موحّد لمتابعة الإنجاز.',
     action:
-      'Reconcile the staff roster with signed reviews and schedule every overdue meeting.|طابق قائمة الموظفين مع التقييمات الموقعة وجدول جميع الاجتماعات المتأخرة.',
+      'Reconcile the staff roster with signed reviews and schedule every overdue meeting.|حدّد الموظفين الذين لم تُستكمل تقييماتهم، ونسّق مواعيد جلساتهم مع مديريهم.',
     outcome:
-      'Give each employee documented feedback and identify retention risks sooner.|توثيق الملاحظات لكل موظف ورصد مخاطر التسرب مبكرًا.',
+      'Give each employee documented feedback and identify retention risks sooner.|توثيق ملاحظات الأداء لكل موظف، ورصد مؤشرات تسرّب الكفاءات مبكرًا.',
     q: [
-      'Complete annual performance reviews for all eligible employees|إكمال تقييم الأداء السنوي لجميع الموظفين المستحقين',
-      'Investigate staff turnover and act on exit feedback|تحليل دوران الموظفين والاستجابة لملاحظات المغادرين',
+      'Complete annual performance reviews for all eligible employees|استكمال تقييم الأداء السنوي لجميع الموظفين المشمولين بالتقييم',
+      'Investigate staff turnover and act on exit feedback|تحليل أسباب دوران الموظفين واتخاذ إجراءات بناءً على مقابلات الخروج',
       'Use consistent criteria for hiring|تطبيق معايير موحدة للتوظيف',
-      'Review onboarding progress after 30 days|مراجعة تهيئة الموظف بعد ٣٠ يومًا',
+      'Review onboarding progress after 30 days|مراجعة تهيئة الموظف بعد 30 يومًا',
       'Map skill gaps to training plans|ربط فجوات المهارات بخطط التدريب',
       'Coach managers on feedback conversations|تدريب المديرين على تقديم الملاحظات',
       'Check pay decisions for consistency|التحقق من اتساق قرارات الأجور',
@@ -91,7 +91,8 @@ export const departments = [
       'Financial controls may depend on manual checks at month-end.|قد تعتمد الرقابة على مراجعات يدوية في نهاية الشهر.',
     action:
       'Run a monthly variance review and assign each exception to a budget owner.|راجع الانحرافات شهريًا وأسند كل استثناء لمسؤول الميزانية.',
-    outcome: 'Spot margin pressure and cash shortages earlier.|رصد ضغوط الهامش ونقص السيولة مبكرًا.',
+    outcome:
+      'Spot margin pressure and cash shortages earlier.|رصد ضغوط الهامش ونقص السيولة مبكرًا.',
     q: [
       'Reconcile monthly accounts before close|مطابقة الحسابات الشهرية قبل الإقفال',
       'Track operating margin against plan|متابعة هامش التشغيل مقارنة بالخطة',
@@ -116,7 +117,7 @@ export const departments = [
     action:
       'Define pipeline stages and compare a weekly forecast with actual sales.|وحّد مراحل البيع وقارن التوقعات الأسبوعية بالمبيعات الفعلية.',
     outcome:
-      'Improve demand planning and reduce last-minute order changes.|تحسين تخطيط الطلب وتقليل تغييرات الطلبات المتأخرة.',
+      'Improve forecasts and reduce last-minute changes.|تحسين تخطيط الطلب وتقليل تغييرات الطلبات المتأخرة.',
     q: [
       'Compare sales forecasts with actual results|مقارنة توقعات المبيعات بالنتائج الفعلية',
       'Agree on qualification criteria for prospects|توحيد معايير تأهيل العملاء المحتملين',
@@ -165,7 +166,8 @@ export const departments = [
       'Teams may rely on informal handovers and personal spreadsheets.|قد تعتمد الفرق على تسليم شفهي وجداول شخصية.',
     action:
       'Map one high-volume workflow and pilot a shared digital checklist.|ارسم خطوات عملية متكررة وجرّب قائمة تحقق رقمية مشتركة.',
-    outcome: 'Reduce rework and make handovers more reliable.|تقليل إعادة العمل وتحسين موثوقية التسليم.',
+    outcome:
+      'Reduce rework and make handovers more reliable.|تقليل إعادة العمل وتحسين موثوقية التسليم.',
     q: [
       'Document critical workflows and keep instructions current|توثيق العمليات الحرجة وتحديث تعليماتها',
       'Reconcile stock movements with digital records|مطابقة حركة المخزون مع السجلات الرقمية',
@@ -261,7 +263,7 @@ export const departments = [
     cause:
       'Supplier reviews may prioritize price over continuity.|قد تركز مراجعة الموردين على السعر أكثر من الاستمرارية.',
     action:
-      'Score critical suppliers on delivery and qualify a backup source.|قيّم تسليم الموردين الرئيسيين وأهّل مصدرًا احتياطيًا.',
+      'Review critical supplier performance and qualify a backup source.|قيّم تسليم الموردين الرئيسيين وأهّل مصدرًا احتياطيًا.',
     outcome: 'Limit disruption from late deliveries.|الحد من أثر تأخر التوريد.',
     q: [
       'Monitor supplier delivery against agreed dates|متابعة تسليم الموردين مقارنة بالمواعيد',

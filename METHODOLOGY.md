@@ -9,7 +9,7 @@ Only practices in the current scope count. The question bank has 12 departments 
 - Quick mode takes a first practice from each included department, then samples further practices in a fixed order up to 18. Two departments give 16 practices and one gives eight.
 - Comprehensive mode asks an additional question if a department’s first rating is 1 or 2. If that rating changes, a hidden follow-up no longer affects any calculation.
 - Document mode includes a first practice per department plus all applicable practices with a metric mapping. Matched practices appear first. The reviewer can finish with partial coverage. Documents alone never create maturity points.
-- Construction, healthcare, government, service and inventory contexts change selected questions. Teams under 30 employees receive a founder backup question. A reworded practice does not inherit the original metric mapping.
+- Construction, healthcare, government, service and inventory contexts change selected questions. Teams under 30 employees receive a founder backup question. A metric link is retained only where the adapted practice still measures the same activity. In particular, logistics-specific delivery and inventory checks do not carry over to clinics.
 
 ## 2. Assign points
 
@@ -23,7 +23,7 @@ Only practices in the current scope count. The question bank has 12 departments 
 
 Points equal (rating − 1) × 25. Average rated practices within each department. Average department scores using equal weights, excluding departments with no ratings. Round only for display. Map the unrounded mean to the nearest anchor, with cutoffs at 12.5, 37.5, 62.5 and 87.5. Ties round up. A rated 1 earns zero points. An unrated practice earns no value and has no weight.
 
-**Worked example.** The fictional HR answers are 4, 2, 3, 3, 2, 2, 3 and 2. Their mean is 2.625. Subtract 1 and multiply by 25 to get 40.625, displayed as 41. The mean of all 12 department scores is 63.1366, displayed as 63 and classified as Managed. Editing the HR review answer from 4 to 1 activates a ninth question. With that follow-up unanswered, HR becomes 31.25 and the organization displays 62.
+**Legacy Al Noor example.** The fictional HR answers are 4, 2, 3, 3, 2, 2, 3 and 2. Their mean is 2.625. Subtract 1 and multiply by 25 to get 40.625, displayed as 41. The mean of all 12 department scores is 63.1366, displayed as 63 and classified as Managed. Editing the HR review answer from 4 to 1 activates a ninth question. With that follow-up unanswered, HR becomes 31.25 and the organization displays 62.
 
 ## 3. Distinguish coverage from evidence
 
@@ -81,3 +81,38 @@ The five leading strengths are non-conflicting practices rated 4 or 5, ordered b
 ## Import limits
 
 Use up to 15 files of at most 2 MB each. CSV and TXT work best in UTF-8. For XLSX use the first standard worksheet, column A for the label and B for a plain number such as 43. A stored Excel fraction of 0.43 is read as 0.43 points, so avoid percentage-formatted cells. PDF matching is limited to text-based files up to 30 pages with the label, separator and value on one extracted line. Extracted line numbers can differ from displayed source rows. Scans, encrypted documents, OCR, free-form financial statements and arbitrary tables require manual preparation. The reader does not verify authenticity or calculate missing metrics from raw transaction rows.
+
+## 6. Industry coverage and readiness mapping
+
+The comprehensive bank contains 96 base practices and 12 conditional follow-ups. Sector wording uses stable practice IDs. There are 202 authored sector-specific variants, including 187 base wordings and 15 dedicated follow-ups. The other core follow-ups inherit the relevant sector practice. The eight packs cover healthcare, retail, manufacturing, education, technology, logistics, professional services and hospitality.
+
+| Department | Review of sector assumptions |
+| --- | --- |
+| Strategy | Annual priorities are shared. Small teams get founder succession wording. |
+| HR | Appraisals, turnover, onboarding and professional competence vary by sector. |
+| Finance | Closing, forecasts and collections refer to actual sector revenue flows. |
+| Sales | Operational handoffs are neutral outside distribution. Clinics use referrals, capacity and fees. |
+| Marketing | Clinics use outreach and appointment enquiries. |
+| Operations | Stock, dispatch and service delays are replaced by sector workflows and exception handling. |
+| Technology | Transfers, permissions and recovery refer to the sector's core records. |
+| Governance and risk | Risks, continuity drills and incident escalation vary by sector. |
+| Customer experience | Resolution, follow-through and feedback use sector-specific service encounters. |
+| Procurement | Logistics supplier timing and reorder checks become contract, invoice and service continuity checks elsewhere. |
+| Quality | Audit samples, corrective actions and recurring failures are sector-specific. |
+| Innovation | Experiments, data quality and human oversight are common practices. |
+
+The combined lens is aligned with ISO 9001:2026 (Readiness Guide) and uses a CMMI-aligned 1–5 scale. Mizan uses its own practice descriptions, names and thresholds. [CMMI maturity levels](https://cmmiinstitute.com/learning/appraisals/levels) have their own terminology. The lens selector never changes the questionnaire or point calculation.
+
+| Primary clause | Practice IDs |
+| --- | ---: |
+| 4 · Context | 6 |
+| 5 · Leadership | 6 |
+| 6 · Planning | 13 |
+| 7 · Support | 25 |
+| 8 · Operation | 22 |
+| 9 · Performance evaluation | 27 |
+| 10 · Improvement | 9 |
+
+Each ID maps to exactly one clause in **src/data/standards.ts**. A clause mean uses the points of its active, rated practices and is rounded once. Without a rated practice the score is absent. A rating of 1 counts as an assessed zero. Readiness bands are Mizan's own internal interpretation. See the [UKAS transition bulletin](https://www.ukas.com/resources/technical-bulletins/qms-iso-9001-2026-transition/) for transition dates.
+
+Diagnostic readiness guide aligned with ISO 9001:2026 (Clauses 4–10) and CMMI maturity levels (1–5). Not an official certification audit, accreditation, or legal compliance opinion.

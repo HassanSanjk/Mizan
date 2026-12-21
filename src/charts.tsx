@@ -10,7 +10,7 @@ export function Gauge({ s, method }: { s: Results; method: () => void }) {
   return (
     <section className="card gauge">
       <div className="between">
-        <h3>{t('Organizational health|الصحة المؤسسية')}</h3>
+        <h3>{t('Organizational health|درجة النضج المؤسسي')}</h3>
         <button className="info" aria-label={t('Explain scoring|شرح التقييم')} onClick={method}>
           <Icon name="Info" size={16} />
         </button>
@@ -45,10 +45,14 @@ export function Gauge({ s, method }: { s: Results; method: () => void }) {
         </svg>
         <div>
           <strong>{val(s.score)}</strong>
-          <small>{t('out of 100|من ١٠٠')}</small>
+          <small>{t('out of 100|من 100')}</small>
         </div>
       </div>
       <div className="center">
+        <div className="stdTag">{t('CMMI-aligned 1–5|متوافق مع CMMI من 1 إلى 5')}</div>
+        {s.confidence === 0 && (
+          <div className="unverified">{t('Self-reported · Unverified|تقييم ذاتي · غير موثق')}</div>
+        )}
         <span className="badge green">
           {s.score !== null ? t('Level |المستوى ') + band(s.score) + ' · ' : ''}
           {t(levels[band(s.score)])}
@@ -63,11 +67,15 @@ export function Bars({ s, select, all }: { s: Results; select: Select; all: () =
   const rows = [...s.rows].sort((a, b) =>
     sort ? (a.score ?? 101) - (b.score ?? 101) : (b.score ?? -1) - (a.score ?? -1),
   )
-  const show = sort ? rows.slice(0, 6) : rows.length > 6 ? [...rows.slice(0, 3), ...rows.slice(-3)] : rows
+  const show = sort
+    ? rows.slice(0, 6)
+    : rows.length > 6
+      ? [...rows.slice(0, 3), ...rows.slice(-3)]
+      : rows
   return (
     <section className="card performance">
       <div className="between">
-        <h3>{t('Department scores|درجات الأقسام')}</h3>
+        <h3>{t('Department scores|درجات الإدارات')}</h3>
         <button
           className="info"
           onClick={() => setSort(!sort)}
@@ -80,7 +88,11 @@ export function Bars({ s, select, all }: { s: Results; select: Select; all: () =
       </div>
       <div className="barlist">
         {show.map((r) => (
-          <button aria-label={t(r.name) + ' · ' + val(r.score)} key={r.d} onClick={() => select(r.d)}>
+          <button
+            aria-label={t(r.name) + ' · ' + val(r.score)}
+            key={r.d}
+            onClick={() => select(r.d)}
+          >
             <span>{t(r.short) === 'Customer experience' ? 'CX' : t(r.short)}</span>
             <Bar r={r} />
             <strong>{val(r.score)}</strong>
@@ -88,7 +100,7 @@ export function Bars({ s, select, all }: { s: Results; select: Select; all: () =
         ))}
       </div>
       <button className="link small" onClick={all}>
-        {t('View all departments|كل الأقسام')}
+        {t('View all departments|كل الإدارات')}
         <Icon name="ArrowRight" className="dir" size={14} />
       </button>
     </section>
@@ -117,6 +129,7 @@ export function Radar({ s, select }: { s: Results; select: Select }) {
   const { t } = useLang()
   const [active, setActive] = useState<Row | null>(null)
   const list = s.rows.filter((r) => r.score !== null)
+  const zero = list.filter((r) => r.score === 0)
   const n = list.length
   const at = (i: number, r: number) => [
     155 + Math.sin((2 * Math.PI * i) / n) * r,
@@ -127,13 +140,13 @@ export function Radar({ s, select }: { s: Results; select: Select }) {
   return (
     <section className="card radar">
       <div className="between">
-        <h3>{t('Maturity profile|ملف النضج')}</h3>
+        <h3>{t('Maturity profile|مقارنة نضج الإدارات')}</h3>
         <Icon name="Radar" size={17} />
       </div>
       {n < 3 ? (
         <p className="muted empty">
           {t(
-            'Rate at least three departments to compare their profiles.|قيّم ثلاثة أقسام على الأقل لمقارنة ملفاتها.',
+            'Rate at least three departments to compare their profiles.|قيّم ثلاث إدارات على الأقل لعرض المقارنة.',
           )}
         </p>
       ) : (
@@ -142,13 +155,20 @@ export function Radar({ s, select }: { s: Results; select: Select }) {
             viewBox="0 0 310 226"
             className="radarChart"
             direction="ltr"
-            aria-label={t('Department maturity|نضج الأقسام')}
+            aria-label={t('Department maturity|نضج الإدارات')}
           >
             {[85, 68, 51, 34, 17].map((v) => (
               <polygon key={v} points={vertices(v)} stroke="var(--line)" fill="none" />
             ))}
             {list.map((r, i) => (
-              <line key={i} x1="155" y1="113" x2={at(i, 85)[0]} y2={at(i, 85)[1]} stroke="var(--line)" />
+              <line
+                key={i}
+                x1="155"
+                y1="113"
+                x2={at(i, 85)[0]}
+                y2={at(i, 85)[1]}
+                stroke="var(--line)"
+              />
             ))}
             <polygon
               points={vertices(-1)}
@@ -168,34 +188,41 @@ export function Radar({ s, select }: { s: Results; select: Select }) {
                     ? 'IT'
                     : t(r.short)
               return (
-                <g
-                  key={i}
-                  className="radarNode"
-                  tabIndex={0}
-                  role="button"
-                  aria-label={t(r.name) + ' ' + val(r.score)}
-                  onClick={() => select(r.d)}
-                  onKeyDown={(e) => {
-                    if (['Enter', ' '].includes(e.key)) {
-                      e.preventDefault()
-                      select(r.d)
-                    }
-                  }}
-                  onMouseEnter={() => setActive(r)}
-                  onFocus={() => setActive(r)}
-                  onMouseLeave={() => setActive(null)}
-                  onBlur={() => setActive(null)}
-                >
-                  <circle
-                    cx={x}
-                    cy={y}
-                    r={active?.d === r.d ? 5 : 3.7}
-                    fill="var(--positive)"
-                    stroke="white"
-                    strokeWidth="1.5"
-                  />
-                  <circle cx={x} cy={y} r="11" fill="transparent" />
+                <g key={r.d}>
+                  {(r.score !== 0 || zero.length === 1) && (
+                    <g
+                      className="radarPoint"
+                      onClick={() => select(r.d)}
+                      onMouseEnter={() => setActive(r)}
+                      onMouseLeave={() => setActive(null)}
+                    >
+                      <circle
+                        cx={x}
+                        cy={y}
+                        r={active?.d === r.d ? 5 : 3.7}
+                        fill="var(--positive)"
+                        stroke="white"
+                        strokeWidth="1.5"
+                      />
+                      <circle cx={x} cy={y} r="11" fill="transparent" />
+                    </g>
+                  )}
                   <text
+                    className="radarNode"
+                    tabIndex={0}
+                    role="button"
+                    aria-label={t(r.name) + ' ' + val(r.score)}
+                    onClick={() => select(r.d)}
+                    onKeyDown={(e) => {
+                      if (['Enter', ' '].includes(e.key)) {
+                        e.preventDefault()
+                        select(r.d)
+                      }
+                    }}
+                    onMouseEnter={() => setActive(r)}
+                    onFocus={() => setActive(r)}
+                    onMouseLeave={() => setActive(null)}
+                    onBlur={() => setActive(null)}
                     x={lx}
                     y={ly + 4}
                     textAnchor={Math.abs(lx - 155) < 10 ? 'middle' : lx > 155 ? 'start' : 'end'}
@@ -207,12 +234,19 @@ export function Radar({ s, select }: { s: Results; select: Select }) {
                 </g>
               )
             })}
+            {zero.length > 1 && (
+              <circle cx={155} cy={113} r={4} fill="var(--positive)">
+                <title>{zero.map((r) => t(r.short)).join(t(', |، '))} · 0/100</title>
+              </circle>
+            )}
           </svg>
-          <div className="legend">
+          <div className="legend" aria-live="polite">
             <i />
             {active
               ? t(active.short) + ' · ' + val(active.score) + '/100'
-              : t('Department maturity|نضج الأقسام')}
+              : zero.length > 1
+                ? zero.length + t(' at zero · select an axis label| بدرجة صفر · اختر اسم الإدارة')
+                : t('Department maturity|نضج الإدارات')}
           </div>
         </>
       )}

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { type Assessment, blank, demo } from './engine'
 import { translate } from './catalog'
+import { localized, digits } from './analysis'
+import { sampleFiles } from './engine'
 import { Language, Dialog } from './ui'
 import { Home } from './home'
 import { Dashboard } from './dashboard'
@@ -9,6 +11,8 @@ import { Wizard } from './wizard'
 
 type Screen = 'home' | 'demo' | 'saudi' | 'draft'
 function currentScreen(hasDraft: boolean): Screen {
+  if (location.hash === '#tour') return 'saudi'
+  if (location.hash === '#tour-en') return 'saudi'
   if (location.hash === '#saudi') return 'saudi'
   if (location.hash === '#demo') return 'demo'
   if (location.hash === '#assessment' && hasDraft) return 'draft'
@@ -17,13 +21,15 @@ function currentScreen(hasDraft: boolean): Screen {
 function initialArabic() {
   const lang = new URLSearchParams(location.search).get('lang')
   if (lang === 'ar' || lang === 'en') return lang === 'ar'
+  if (location.hash === '#tour') return true
+  if (location.hash === '#tour-en') return false
   if (location.hash === '#saudi') return true
   if (location.hash === '#demo') return false
-  return read('ar', false)
+  return read('ar', true)
 }
 function read<T>(key: string, initial: T): T {
   try {
-    return JSON.parse(localStorage.getItem('mizan1.' + key) ?? 'null') ?? initial
+    return JSON.parse(digits(localStorage.getItem('mizan1.' + key) ?? 'null')) ?? initial
   } catch {
     return initial
   }
@@ -58,7 +64,16 @@ function App() {
     setInitial([page, d])
     setScreen(next)
     setConfirm(false)
-    const hash = next === 'home' ? '' : next === 'draft' ? '#assessment' : '#' + next
+    const hash =
+      page === -1
+        ? ar
+          ? '#tour'
+          : '#tour-en'
+        : next === 'home'
+          ? '#home'
+          : next === 'draft'
+            ? '#assessment'
+            : '#' + next
     if (location.hash !== hash) history.pushState(null, '', location.href.split('#')[0] + hash)
     window.scrollTo(0, 0)
   }
@@ -75,7 +90,8 @@ function App() {
   }, [ar])
   useEffect(() => {
     if (screen === 'home' || !a?.finished)
-      document.title = screen === 'home' ? 'Mizan AI | ميزان' : t('Assessment · Mizan AI|التقييم · ميزان')
+      document.title =
+        screen === 'home' ? 'Mizan AI | ميزان' : t('Assessment · Mizan AI|التقييم · ميزان')
     window.scrollTo(0, 0)
   }, [screen, a?.finished])
   useEffect(() => {
@@ -114,15 +130,18 @@ function App() {
       {screen === 'home' || !a ? (
         <Home
           start={() => (draft ? setConfirm(true) : fresh())}
+          tour={() => show('saudi', -1)}
           hasDraft={!!draft}
           resume={() => show('draft')}
-          explore={(i, d) => show(ar ? 'saudi' : 'demo', i, d)}
+          explore={(i, d) => show('saudi', i, d)}
         />
       ) : a.finished ? (
         <Dashboard
           key={screen}
-          a={a}
-          update={update}
+          a={{ ...localized(a, ar), files: sampleFiles(a, ar) }}
+          update={(next) =>
+            update(a.saudi ? { ...next, profile: a.profile, files: sampleFiles(next, true) } : next)
+          }
           initial={initial}
           home={home}
           reset={() => {
@@ -147,7 +166,10 @@ function App() {
         />
       )}
       {confirm && (
-        <Dialog title={t('Start a new assessment?|بدء تقييم جديد؟')} close={() => setConfirm(false)}>
+        <Dialog
+          title={t('Start a new assessment?|بدء تقييم جديد؟')}
+          close={() => setConfirm(false)}
+        >
           <p>
             {t(
               'Starting over replaces your saved company and all its answers on this browser. You can resume it instead.|البدء من جديد يستبدل المؤسسة المحفوظة وكل إجاباتها في هذا المتصفح. يمكنك متابعة التقييم الحالي.',
@@ -166,6 +188,24 @@ function App() {
     </Language.Provider>
   )
 }
+document.addEventListener(
+  'input',
+  (event) => {
+    const el = event.target
+    if (
+      (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) &&
+      el.type !== 'file' &&
+      digits(el.value) !== el.value
+    ) {
+      const start = el.selectionStart
+      const prototype =
+        el instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype
+      Object.getOwnPropertyDescriptor(prototype, 'value')?.set?.call(el, digits(el.value))
+      if (start !== null) el.setSelectionRange(start, start)
+    }
+  },
+  true,
+)
 document.addEventListener('keydown', () => (document.documentElement.dataset.keyboard = 'true'))
 document.addEventListener('pointerdown', () => delete document.documentElement.dataset.keyboard)
 createRoot(document.getElementById('root')!).render(<App />)

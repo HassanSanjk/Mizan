@@ -8,7 +8,8 @@ fs.mkdirSync(out, { recursive: true })
 ;(async () => {
   const browser = await chromium.launch({
     headless: true,
-    executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    executablePath:
+      process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   })
   const errors = []
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 }, acceptDownloads: true })
@@ -17,7 +18,7 @@ fs.mkdirSync(out, { recursive: true })
   p.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text())
   })
-  const url = pathToFileURL(resolve('dist/index.html')).href
+  const url = (process.argv[2] || pathToFileURL(resolve('dist/index.html')).href) + '?lang=en'
   const button = (name, ctx = p) => ctx.getByRole('button', { name, exact: true }).first()
   const click = async (name, ctx) => button(name, ctx).click()
   const nav = async (i) => p.locator('.dash .sidebar .sideNav button').nth(i).click()
@@ -39,7 +40,13 @@ fs.mkdirSync(out, { recursive: true })
         )
         .map(
           (e) =>
-            e.className + ' ' + e.textContent.slice(0, 35) + ' ' + e.scrollWidth + '/' + e.clientWidth,
+            e.className +
+            ' ' +
+            e.textContent.slice(0, 35) +
+            ' ' +
+            e.scrollWidth +
+            '/' +
+            e.clientWidth,
         )
       const unnamed = [...document.querySelectorAll('button,[role=button],input,select,textarea')]
         .filter(
@@ -86,12 +93,12 @@ fs.mkdirSync(out, { recursive: true })
     await p.locator('.radarNode').nth(1).focus()
     await p.keyboard.press('Enter')
     await p.locator('dialog').waitFor()
-    assert.match(await p.locator('dialog').innerText(), /43%/)
+    assert.match(await p.locator('dialog').innerText(), /60%/)
     await p.keyboard.press('Escape')
     assert.equal(await p.locator('dialog').count(), 0)
     await click('Review discrepancy')
     await p.locator('dialog select').first().selectOption('1')
-    assert.equal(await p.locator('.bigNum').innerText(), '31/100')
+    assert.equal(await p.locator('.bigNum').innerText(), '38/100')
     assert.equal(await p.locator('.meter strong').innerText(), '62')
     assert.equal(await p.getByText('Evidence discrepancy', { exact: true }).count(), 0)
     await p.keyboard.press('Escape')
@@ -119,12 +126,12 @@ fs.mkdirSync(out, { recursive: true })
     const reportPath = out + '/report.html'
     await download.saveAs(reportPath)
     const report = fs.readFileSync(reportPath, 'utf8')
-    assert.match(report, /43%/)
+    assert.match(report, /60%/)
     assert.ok(!report.includes('<script'))
     await p.pdf({ path: out + '/report.pdf', format: 'A4' })
     await nav(7)
     await click('Why is our HR score low?')
-    assert.match(await p.locator('.exchange').innerText(), /43%/)
+    assert.match(await p.locator('.exchange').innerText(), /60%/)
     await click('Create a 90-day transformation plan.')
     assert.match(await p.locator('.exchange').last().innerText(), /61–90/)
     await nav(3)
@@ -238,7 +245,12 @@ fs.mkdirSync(out, { recursive: true })
     console.log(JSON.stringify(errors, null, 2).slice(0, 3200))
     assert.equal(errors.length, 0)
   } catch (e) {
-    console.log('At', p.url(), (await p.locator('body').innerText()).slice(0, 680), errors.slice(0, 3))
+    console.log(
+      'At',
+      p.url(),
+      (await p.locator('body').innerText()).slice(0, 680),
+      errors.slice(0, 3),
+    )
     await snap('failed')
     throw e
   } finally {

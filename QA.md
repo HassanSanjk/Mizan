@@ -1,38 +1,45 @@
-# Release verification
+# Mizan verification
 
-## Scope
+Run from the project root after `npm ci`. Browser scripts use Playwright with installed Chrome. Set `CHROME_PATH` to the browser executable on other systems. Set `QA_DIR` to a scratch directory for screenshots and PDFs.
 
-The review covered the standalone browser build, the three assessment paths, the populated executive workspace, the final A4 report and the advisory handler in isolation. The workspace began without a repository or interface guidelines. The PRD, glossary, CSS tokens, Lucide subset and original bilingual catalog are the working conventions. The reviewed stack is React, TypeScript, CSS, SVG, esbuild and a Node handler.
+## Local checks
 
-| Domain | Evidence inspected | Result |
-| --- | --- | --- |
-| Accessibility | Chrome accessibility tree, native form labels, visible keyboard focus, radar activation, Escape, reduced motion and overflow probes | All 92 dashboard button roles had names. Full screen-reader walkthrough not verified. |
-| Layout | English and Arabic views from 320 to 1440 CSS pixels, phone landscape, 200% root type probe and A4 print | No overflow reported in the final viewport sweep. Print corrections applied. |
-| Writing | Questions, error recovery, simulated AI label, evidence review and roadmap | Specific missing-review count and file recovery controls added. |
-| Typography | Hero spacing, department bar labels, tabular scores and rendered report | Adjusted heading tracking and long chart label. |
-| Colors | Rendered dashboard text on solid backgrounds, muted labels and teal action samples | Lowest sampled text ratio 4.99 to 1. This excludes gradients, SVG, and all untested states. |
-| UI | Desktop, phone and RTL screenshots, modal drill-down, source review and selected navigation | Reviewed after changes. |
-| Motion | CSS motion gate, keyboard suppression and sampled dialog transition in Chrome | 350 ms dialog entry with 200 ms fade, no active dialog animations under reduced motion. |
+```sh
+npm run typecheck
+npm run build
+npm test
+npm start
+```
 
-## Changes from review
+In another terminal run the following commands. The standard scenario suite intercepts the provider routes. Use synthetic input only.
 
-| Severity | Domain | Location | Before | After | Why |
-| --- | --- | --- | --- | --- | --- |
-| High | Interaction | src/evidence.tsx lines 216, 244 and 268 | Evidence buttons could submit a parent assessment form. | Explicit action buttons and a one-step removal undo. | Reviewing a source must preserve the current step. |
-| Medium | Layout | src/responsive.css lines 648–665 | The printed findings and methodology split across pages. | Section breaks and compact source rows keep the sample within three pages. | The meeting copy keeps evidence together. |
-| Medium | Layout | src/responsive.css line 2 | The initial dashboard preview sat low on laptop screens. | Shorter spacing at low viewport heights. | More of the actual product is visible before scrolling. |
-| Medium | Writing | src/engine.ts line 277 | The conflict showed a percentage alone. | Derive outstanding reviews when the recorded fraction matches the percentage. | Management can see the size of the backlog. |
-| Low | Typography | src/style.css line 456 and src/charts.tsx line 84 | The headline was tight and a chart name wrapped. | Relaxed tracking and a compact CX label with full accessible name. | Greater legibility in the small preview. |
+```sh
+npm run test:qa
+node tests/default.cjs
+node tests/saudi.cjs
+node tests/journey.cjs
+```
 
-## Checks performed
+The original browser regression test uses `node tests/browser.cjs`. Set `XLSX_SAMPLE` to the optional spreadsheet fixture for the spreadsheet import check. Regenerate offline release files with `npm run release:examples`.
 
-- Built the single-file production page with **node build.mjs**. Ran the TypeScript compiler against tsconfig.json with no errors. Dependencies were sourced from local package caches because registry access was unavailable.
-- **node test.mjs** verified empty assessments, all five scoring levels, equal department weighting, conditional and excluded questions, missing information, evidence removal, source-row values, confidence, conflict handling, risk, ranking, deterministic advice and server behavior with a mock upstream.
-- **node tests/browser.cjs** exercised a fresh Chrome profile with synthetic records. It navigated the radar by keyboard, edited HR from 4 to 1, checked 63 → 62 overall and 41 → 31 HR, refreshed, reset, toggled evidence, tracked a roadmap item, exported the HTML and PDF report and checked chat answers.
-- The quick path collected 18 ratings of 3 for 50/100. Revising one strategy answer to 5 produced 52/100. The comprehensive path activated a ninth question, saved, reloaded and resumed. The document path exercised error recovery, undo and real imports of CSV, TXT, XLSX and a text-based PDF. The imported HR row produced a 43% discrepancy. Resetting the fictional workspace preserved the independent assessment.
-- Chrome checked dashboard sections at widths 320, 375, 768, 844, 1024, 1280 and 1440 in both directions. The 844-pixel test used a landscape height of 390. A separate 640-pixel probe at twice the root font size reported a document width of 640. The animation check paused the dialog entry and sampled it at 0, 100, 200 and 350 ms. Reduced-motion emulation showed zero active dialog animations.
-- The supplied PDF was generated by printing a fresh Al Noor report in Chrome. All three A4 pages were rendered with Poppler and inspected visually.
+## What is checked
 
-## Limits and verdict
+| Scenario | Checks |
+| --- | --- |
+| A · NileFlow Logistics | Mixed ratings, exact overall mean, traceability for driver turnover and security policy, report cache on reload, language switch and request count. |
+| B · CarePoint Clinic | Complete 36 practices at rating 1. Check the 200-year bound, scope error recovery, follow-ups, 0/100, absence of a leader, appropriate owners, empty strengths and keyboard and mouse access to each axis. |
+| C · Unavailable service and localization | Missing key, primary 429, both 429, timeout, invalid JSON and invented scores. Exercise tours and source files in English and Arabic, Western digits, CMMI-only mode and chat cooldown. |
+| D · Framework and print | Check each active practice independently, all seven full-scope rollups, missing clauses in partial scope, print button, print media, overflow and real Chromium A4 PDF export. |
 
-**Approved for the reviewed offline demonstration.** The checks do not constitute an accessibility conformance audit or production security assessment. Physical mobile devices, speech output, full keyboard-only onboarding, other browser engines, desktop browser zoom and a live model call were not verified. The initial sandbox blocked loopback HTTP. The Node handler was tested directly while Chrome exercised the standalone file. The static build also passed tests/saudi.cjs for the Arabic landing page, Saudi dataset, all five evidence sources, downloadable CSV, HTML-to-PDF print, RTL display, local consultant replies with no advisory requests and separate reset state. The Arabic PDF was inspected on all three pages. Fresh online installation and hosted deployment remain unverified.
+Diagnostic PDFs are written beneath QA_DIR. Inspect headings, tables, pills, initiative boundaries and the final disclaimer. Automated print testing uses Chromium's print engine. OS printer dialogs and printer-specific margins need separate manual checks.
+
+## Live provider tests
+
+The following commands consume Groq quota. They send synthetic data to the named Mizan server. Use an origin you control with its server key configured. The first test prints actual provider usage, checks the total below 4,000 and requires both named challenges. The second opens real browser sessions, verifies cache reuse and checks Arabic chat. Run examples separately if the provider's tokens-per-minute window is exhausted.
+
+```sh
+node tests/live.mjs http://127.0.0.1:4173/
+node tests/probe.mjs http://127.0.0.1:4173/ logistics clinic ar
+```
+
+Mock responses and local tokenizer estimates never qualify as live usage. Provider timeouts and validation failures must leave a usable report with an explicit fallback label.

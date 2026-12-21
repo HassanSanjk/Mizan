@@ -13,6 +13,7 @@ import {
   phases,
 } from './engine'
 import { anchors, levels, severity, effort } from './catalog'
+import { Scale, Clause } from './standards'
 import { Bar } from './charts'
 export type Data = {
   a: Assessment
@@ -46,7 +47,7 @@ export function Detail({
     <>
       <div className="inline wrap detailMetrics">
         <bdi className="bigNum">{val(r.score)}/100</bdi>
-        <span className="badge green">{t(levels[band(r.score)])}</span>
+        <Scale score={r.score} />
         <Risk r={r} />
       </div>
       <p className="small muted">
@@ -103,8 +104,8 @@ export function Detail({
               <h3>{t('Recommended action|الإجراء المقترح')}</h3>
               <p>{recommendation(r, t)}</p>
               <div className="small muted">
-                {t(r.owner)} · {t('Effort|الجهد')} {t(effort[r.effort])} · {t('Priority|الأولوية')}{' '}
-                {r.priority}/100
+                {a.owners?.[r.d] || t(r.owner)} · {t('Effort|الجهد')} {t(effort[r.effort])} ·{' '}
+                {t('Priority|الأولوية')} {r.priority}/100
               </div>
               <p>
                 {t('Expected impact|الأثر المتوقع')} · {t(r.outcome)}
@@ -126,7 +127,7 @@ export function Detail({
       <h3 className="sectionTitle">{t('Responses and sources|الإجابات والمصادر')}</h3>
       <p className="muted small">
         {t(
-          'Edit a rating to recalculate immediately. Each rating contributes (rating − 1) × 25. Missing answers are excluded.|عدّل التقييم لإعادة الحساب فورًا. نقاط كل تقييم تساوي (التقييم − ١) × ٢٥. تُستبعد الإجابات الناقصة.',
+          'Edit a rating to recalculate immediately. Each rating contributes (rating − 1) × 25. Missing answers are excluded.|عدّل التقييم لإعادة الحساب فورًا. نقاط كل تقييم تساوي (التقييم − 1) × 25. تُستبعد الإجابات الناقصة.',
         )}
       </p>
       <div role="status" className="accent small">
@@ -134,6 +135,7 @@ export function Detail({
       </div>
       {r.items.map((i) => (
         <div className="answer" key={i.id}>
+          <Clause id={i.id} a={a} />
           <label>
             <span>{t(i.question)}</span>
             <select
@@ -167,7 +169,11 @@ export function Detail({
               </bdi>{' '}
               ·{' '}
               {t(
-                e.conflict ? 'Discrepancy|تعارض' : e.support ? 'Supported|مدعوم' : 'Unconfirmed|غير مؤكد',
+                e.conflict
+                  ? 'Discrepancy|تعارض'
+                  : e.support
+                    ? 'Supported|مدعوم'
+                    : 'Unconfirmed|غير مؤكد',
               )}
               <div>
                 <bdi>{e.file}</bdi> · {t('Row |الصف ')}
@@ -190,20 +196,22 @@ export function DepartmentList({ s, select }: Pick<Data, 's' | 'select'>) {
   return (
     <section className="card">
       <div className="between">
-        <h2>{t('Department comparison|مقارنة الأقسام')}</h2>
+        <h2>{t('Department comparison|مقارنة الإدارات')}</h2>
         <select
           className="sort"
           aria-label={t('Sort by|الترتيب')}
           value={sorting}
           onChange={(e) => setSorting(Number(e.target.value))}
         >
-          {['Default order|الترتيب الأصلي', 'Lowest score|أدنى درجة', 'Highest priority|أعلى أولوية'].map(
-            (k, i) => (
-              <option value={i} key={i}>
-                {t(k)}
-              </option>
-            ),
-          )}
+          {[
+            'Default order|الترتيب الأصلي',
+            'Lowest score|أدنى درجة',
+            'Highest priority|أعلى أولوية',
+          ].map((k, i) => (
+            <option value={i} key={i}>
+              {t(k)}
+            </option>
+          ))}
         </select>
       </div>
       {rows.map((r) => (
@@ -214,7 +222,7 @@ export function DepartmentList({ s, select }: Pick<Data, 's' | 'select'>) {
           <span>
             <b>{t(r.name)}</b>
             <small>
-              {r.rated.length}/{r.items.length} {t('rated|مقيّم')} · {t(levels[band(r.score)])}
+              {r.rated.length}/{r.items.length} {t('rated|مقيّم')} · <Scale score={r.score} />
             </small>
           </span>
           <Bar r={r} />
@@ -265,7 +273,7 @@ export function Lists({ s, select }: Pick<Data, 's' | 'select'>) {
         {!s.strengths.length && (
           <p>
             {t(
-              'Practices rated 4 or 5 without a discrepancy appear here.|تظهر هنا الممارسات ذات التقييم ٤ أو ٥ دون تعارض.',
+              'Practices rated 4 or 5 without a discrepancy appear here.|تظهر هنا الممارسات ذات التقييم 4 أو 5 دون تعارض.',
             )}
           </p>
         )}
@@ -281,10 +289,10 @@ export function Heatmap({ s, select }: Pick<Data, 's' | 'select'>) {
   )
   return (
     <section className="card">
-      <h2>{t('Risk heatmap|خريطة المخاطر')}</h2>
+      <h2>{t('Risk heatmap|مصفوفة المخاطر')}</h2>
       <p className="small muted">
         {t(
-          'Department count by impact and exposure. Select a count to inspect its departments.|عدد الأقسام حسب الأثر والتعرض. اختر رقمًا لمراجعة الأقسام.',
+          'Department count by impact and exposure. Select a count to inspect its departments.|عدد الإدارات حسب الأثر والتعرض. اختر رقمًا لمراجعة الإدارات.',
         )}
       </p>
       <div className="matrix" dir="ltr">
@@ -298,9 +306,13 @@ export function Heatmap({ s, select }: Pick<Data, 's' | 'select'>) {
               return (
                 <button
                   key={k}
-                  className={risk >= 20 ? 'red' : risk >= 12 ? 'gold' : risk >= 6 ? 'light' : 'green'}
+                  className={
+                    risk >= 20 ? 'red' : risk >= 12 ? 'gold' : risk >= 6 ? 'light' : 'green'
+                  }
                   disabled={!count}
-                  aria-label={t('Impact |الأثر ') + i + t(', exposure |، التعرض ') + k + ' · ' + count}
+                  aria-label={
+                    t('Impact |الأثر ') + i + t(', exposure |، التعرض ') + k + ' · ' + count
+                  }
                   aria-pressed={cell[0] === i && cell[1] === k}
                   onClick={() => setCell(cell[0] === i && cell[1] === k ? [] : [i, k])}
                 >
@@ -348,7 +360,7 @@ export function Swot({ s }: Pick<Data, 's'>) {
   ]
   return (
     <section className="card swot">
-      <h2>{t('SWOT analysis|التحليل الرباعي')}</h2>
+      <h2>{t('SWOT analysis|تحليل نقاط القوة والضعف والفرص والتهديدات')}</h2>
       {items.map(([title, copy], i) => (
         <div key={i}>
           <h3>{t(title)}</h3>
@@ -362,7 +374,9 @@ export function Roadmap({ a, s, update, select }: Data) {
   const { t } = useLang()
   const [phase, setPhase] = useState(0)
   const rows = s.gaps
-  const count = rows.flatMap((r) => phases.map((_, i) => a.done[taskKey(r, i)])).filter(Boolean).length
+  const count = rows
+    .flatMap((r) => phases.map((_, i) => a.done[taskKey(r, i)]))
+    .filter(Boolean).length
   if (!rows.length)
     return (
       <section className="card">
@@ -374,7 +388,7 @@ export function Roadmap({ a, s, update, select }: Data) {
   return (
     <section className="card roadmap">
       <div className="between">
-        <h2>{t('90-day improvement roadmap|خطة التحسين خلال ٩٠ يومًا')}</h2>
+        <h2>{t('90-day improvement roadmap|خطة التحسين خلال 90 يومًا')}</h2>
         <b className="accent small">
           {count} / {rows.length * 3} {t('completed|مكتمل')}
         </b>
@@ -413,9 +427,10 @@ export function Roadmap({ a, s, update, select }: Data) {
                     }
                     <span>
                       <b>
-                        {t(r.short)} · {t(r.owner)}
+                        {t(r.short)} · {a.owners?.[r.d] || t(r.owner)}
                       </b>
                       <span>{milestone(r, k, t)}</span>
+                      <Clause id={r.weakest.id} a={a} />
                     </span>
                   </label>
                   {

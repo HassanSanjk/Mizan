@@ -17,13 +17,16 @@ export const prompts = [
   'Why is our HR score low?|لماذا تقييم الموارد البشرية منخفض؟',
   'What should we address first?|ما الذي يجب معالجته أولًا؟',
   'How can we improve operational efficiency?|كيف نحسن كفاءة العمليات؟',
-  'Create a 90-day transformation plan.|أنشئ خطة تحول خلال ٩٠ يومًا.',
+  'Create a 90-day transformation plan.|أنشئ خطة تحول خلال 90 يومًا.',
   'Where could we introduce AI automation?|أين يمكننا تطبيق الأتمتة بالذكاء الاصطناعي؟',
   'What information is missing?|ما المعلومات الناقصة؟',
 ]
 export function advise(message: string, a: Assessment, s: Results, t: Translate) {
   const m = message.toLowerCase(),
     first = s.gaps[0]
+  const topics = commitments(a, s, t)
+  if (/challenge|objective|تحدي|أهداف/i.test(m))
+    return topics.map((n) => n.challenge + ' — ' + n.immediateAction).join('\n') || summary(a, s, t)
   if (!s.rated) return summary(a, s, t)
   const intro = a.profile.name + ' · ' + val(s.score) + '/100\n'
   if (/missing|more info|additional|evidence|ناقص|معلومات|أدلة/.test(m)) {
@@ -45,7 +48,7 @@ export function advise(message: string, a: Assessment, s: Results, t: Translate)
         : t('Recheck these records at the next review.|راجع السجلات في الاجتماع القادم.'))
     )
   }
-  if (/90|٩٠|roadmap|خطة|تحول/.test(m) && first)
+  if (/90|90|roadmap|خطة|تحول/.test(m) && first)
     return (
       intro +
       t(first.owner) +
@@ -76,7 +79,7 @@ export function advise(message: string, a: Assessment, s: Results, t: Translate)
         t(departments[d].name) +
         ' — ' +
         t(
-          'Not Assessed. Include this department and rate its practices first.|لم يُقيّم. أضف القسم وقيّم ممارساته أولًا.',
+          'Not Assessed. Include this department and rate its practices first.|لم يُقيّم. أضف الإدارة وقيّم ممارساته أولًا.',
         )
       )
     const facts = r.items
@@ -90,7 +93,7 @@ export function advise(message: string, a: Assessment, s: Results, t: Translate)
       '/100\n' +
       t('The score averages the following ratings.|تعتمد الدرجة على متوسط التقييمات التالية.') +
       ' ' +
-      r.rated.map((i) => i.rating).join(', ') +
+      r.rated.map((i) => i.rating).join(t(', |، ')) +
       '.\n' +
       finding(r, t) +
       '\n' +
@@ -98,7 +101,7 @@ export function advise(message: string, a: Assessment, s: Results, t: Translate)
       '\n\n' +
       t('Suggested next step|الخطوة المقترحة') +
       ' — ' +
-      t(r.owner) +
+      (a.owners?.[r.d] || t(r.owner)) +
       ' · ' +
       recommendation(r, t) +
       ' ' +
@@ -121,7 +124,7 @@ export function advise(message: string, a: Assessment, s: Results, t: Translate)
             '/25 — ' +
             finding(r, t) +
             '\n' +
-            t(r.owner) +
+            (a.owners?.[r.d] || t(r.owner)) +
             ' · ' +
             recommendation(r, t),
         )
@@ -134,125 +137,93 @@ export function advise(message: string, a: Assessment, s: Results, t: Translate)
         .slice(0, 5)
         .map((x) => t(x.item.question) + ' · ' + x.item.rating + '/5')
         .join('\n') ||
-        t('No practices rated 4 or 5 with no conflict yet.|لا توجد ممارسات بتقييم ٤ أو ٥ دون تعارض بعد.'))
+        t(
+          'No practices rated 4 or 5 with no conflict yet.|لا توجد ممارسات بتقييم 4 أو 5 دون تعارض بعد.',
+        ))
     )
   return (
     summary(a, s, t) +
     '\n\n' +
     t(
-      'In simulation I can explain a department, rank risks, list missing information or outline a 90-day plan.|في وضع المحاكاة يمكنني شرح قسم أو ترتيب المخاطر أو عرض المعلومات الناقصة أو اقتراح خطة ٩٠ يومًا.',
+      'I can explain a department, rank risks, list missing information or outline a 90-day plan.|يمكنني شرح نتيجة أي إدارة، وترتيب المخاطر، وتحديد البيانات الناقصة، واقتراح خطة عمل لمدة 90 يومًا.',
     )
   )
 }
-export async function askServer(
-  question: string,
-  a: Assessment,
-  s: Results,
-  t: Translate,
-  ar: boolean,
-  previous = '',
-) {
-  const context = JSON.stringify({
-    company: a.profile.name,
-    industry: t(a.profile.industry),
-    employees: a.profile.employees,
-    objective: a.profile.objective,
-    challenge: a.profile.challenge,
-    score: s.score === null ? null : val(s.score),
-    coverage: s.coverage,
-    confidence: s.confidence,
-    fictional: a.demo || a.files.some((f) => f.sample && f.use),
-    departments: s.rows.map((r) => ({
-      department: t(r.name),
-      score: r.score === null ? null : val(r.score),
-      risk: r.risk,
-      priority: r.priority,
-      owner: t(r.owner),
-      finding: finding(r, t),
-      proposed: recommendation(r, t),
-      ratings: r.items.map((x) => x.rating || null),
-      metrics: r.items.flatMap((i) =>
-        i.evidence.map((e) => [
-          t(e.label),
-          e.value + '%',
-          e.conflict ? 'conflict' : e.support ? 'supports' : 'inconclusive',
-        ]),
-      ),
-    })),
-  })
-  const res = await fetch('/api/consult', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-mizan': 'consult' },
-    body: JSON.stringify({
-      question,
-      context,
-      language: ar ? 'Arabic' : 'English',
-      previous: previous.slice(-3000),
-    }),
-    signal: AbortSignal.timeout(26000),
-  })
-  if (!res.ok) throw Error()
-  const json = await res.json()
-  if (!json.answer) throw Error()
-  return String(json.answer)
-}
-export function Consultant({ a, s, live }: { a: Assessment; s: Results; live: boolean }) {
-  const { t, ar } = useLang()
-  const [chat, setChat] = useState<{ user: string; answer: string; mode: string }[]>([]),
-    [input, setInput] = useState(''),
-    [waiting, setWaiting] = useState(false)
+import { compact, commitments } from './analysis'
+import { online } from './synthesis'
+export function Consultant({ a, s }: { a: Assessment; s: Results }) {
+  const { ar, t } = useLang()
+  const [chat, setChat] = useState<{ user: string; answer: string; mode: string }[]>([])
+  const [input, setInput] = useState(''),
+    [waiting, setWaiting] = useState(false),
+    [cool, setCool] = useState(false)
   const bottom = useRef<HTMLDivElement>(null)
+  const next = useRef(0)
   useEffect(() => {
     if (chat.length || waiting) bottom.current?.scrollIntoView({ block: 'nearest' })
   }, [chat, waiting])
   async function send(q: string) {
-    if (waiting || !q.trim()) return
-    setInput('')
+    if (!q.trim() || waiting || Date.now() < next.current) return
+    next.current = Date.now() + 3000
+    setCool(true)
+    setTimeout(() => setCool(false), 3000)
     setWaiting(true)
+    setInput('')
     let answer = '',
-      mode = t('Simulated|محاكاة')
-    if (live) {
+      mode = t('Rule-based Fallback|تحليل مبدئي')
+    if (online()) {
       try {
-        answer = await askServer(
-          q,
-          a,
-          s,
-          t,
-          ar,
-          chat
-            .slice(-2)
-            .map((x) => x.user + '\n' + x.answer)
-            .join('\n'),
-        )
-        mode = 'OpenAI'
-      } catch {
-        mode = t('Server unavailable · Simulated reply|الخادم غير متاح · رد محاكاة')
-      }
+        const history = chat
+          .flatMap((x) => [
+            { role: 'user', content: x.user.slice(0, 1200) },
+            { role: 'assistant', content: x.answer.slice(0, 1200) },
+          ])
+          .slice(-4)
+        const result = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-mizan': 'ask' },
+          body: JSON.stringify({ question: q, history, assessment: compact(a, s, t, ar) }),
+          signal: AbortSignal.timeout(17000),
+        })
+        if (result.ok) {
+          const body = await result.json()
+          if (body.available && typeof body.answer === 'string' && body.answer.trim()) {
+            answer = body.answer
+            mode = t('AI Analysis|تحليل بالذكاء الاصطناعي')
+          }
+        }
+      } catch {}
     }
     if (!answer) answer = advise(q, a, s, t)
-    setChat([...chat, { user: q, answer, mode }])
+    setChat((old) => [...old, { user: q, answer, mode }])
     setWaiting(false)
   }
   return (
     <section className="card consultant">
       <div className="inline">
         <span className="tile">
-          <Icon name="Sparkles" size={23} />
+          <Icon name="Sparkles" />
         </span>
         <h2>{t('Ask Mizan|اسأل ميزان')}</h2>
       </div>
       <p className="muted">
-        {live
-          ? t(
-              'Sending shares your question, recent chat, company context and assessment metrics with OpenAI. Do not include sensitive data.|عند الإرسال تتم مشاركة سؤالك والمحادثة الحديثة وبيانات المؤسسة ومؤشرات التقييم مع OpenAI. تجنّب المعلومات الحساسة.',
-            )
-          : t(
-              'Simulated consultant · Answers use this assessment and a fixed set of advisory rules.|مستشار محاكى · تعتمد الإجابات على هذا التقييم وقواعد استشارية ثابتة.',
-            )}
+        {t(
+          'When enabled, Groq receives your question, recent messages and assessment summary. A local analysis is used if unavailable. Avoid sensitive information.|عند تفعيل Groq يُرسل سؤالك وآخر الرسائل وملخص التقييم، ويُستخدم تحليل مبدئي عند تعذر الاتصال. تجنّب إدخال بيانات حساسة.',
+        )}
       </p>
+      {cool && !waiting && (
+        <small role="status">
+          {t('Allow 3 seconds between questions.|انتظر 3 ثوانٍ بين الأسئلة.')}
+        </small>
+      )}
       <div className="suggestions">
         {prompts.map((p) => (
-          <button className="btn compact" disabled={waiting} key={p} onClick={() => send(t(p))}>
+          <button
+            className="btn compact"
+            disabled={waiting || cool}
+            key={p}
+            onClick={() => send(t(p))}
+          >
             {t(p)}
           </button>
         ))}
@@ -261,7 +232,9 @@ export function Consultant({ a, s, live }: { a: Assessment; s: Results; live: bo
         {chat.map(({ user, answer, mode }, i) => (
           <div className="exchange" key={i}>
             <p dir="auto">{user}</p>
-            <b className="accent small">Mizan · {mode}</b>
+            <b className="accent small">
+              {t('Mizan|ميزان')} · {mode}
+            </b>
             <div dir="auto">{answer}</div>
           </div>
         ))}
@@ -284,7 +257,11 @@ export function Consultant({ a, s, live }: { a: Assessment; s: Results; live: bo
           maxLength={1000}
           placeholder={t('Ask about a score or priority…|اسأل عن درجة أو أولوية…')}
         />
-        <button className="btn primary" disabled={waiting} aria-label={t('Send question|إرسال السؤال')}>
+        <button
+          className="btn primary"
+          disabled={waiting || cool}
+          aria-label={t('Send question|إرسال السؤال')}
+        >
           <Icon name="Send" className="dir" />
         </button>
       </form>

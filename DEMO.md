@@ -5,7 +5,7 @@
 
 ## Prepare before presenting
 
-Open **dist/index.html** in Chrome or Edge. Use a normal window at 100% zoom. Choose **Explore Live Demo → Reset demo** and confirm, then **Back to home**. Keep the sample PDF nearby. The company and records are fictional. This script uses the labeled simulation and requires no connection.
+For this legacy Al Noor example, open **dist/index.html** in Chrome or Edge and append **?lang=en#demo** to its address. The [current English tour](https://mizan-ai-eight.vercel.app/?lang=en#tour-en) uses the fictional Saudi company Rawafid Al-Duroob Logistics. Use a normal window at 100% zoom.  Keep the sample PDF nearby. The company and records are fictional. This script uses the local rule-based fallback and requires no connection.
 
 ## 0:00–0:35 · Establish what goes in
 
@@ -41,7 +41,7 @@ Select **Export report**. Review the department comparison, five findings and ac
 
 Choose **Ask Mizan** and select **Why is our HR score low?** Then select **Create a 90-day transformation plan.**
 
-“This offline adviser is a simulation. It draws on the same answers and records you just saw. The optional connected model can explain the findings in more detail, while the calculation stays reproducible.”
+“This offline adviser uses rules. It draws on the same answers and records you just saw. The optional connected model can explain the findings in more detail, while the calculation stays reproducible.”
 
 ## 4:30–4:50 · Close
 
