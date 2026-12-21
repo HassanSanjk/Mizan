@@ -186,6 +186,11 @@ function prompt(c, chat) {
 // Normalize provider vocabulary before language and number checks, never a score.
 function localizeTerms(value) {
   return value
+    .replace(/\bSOPs?\b/gi, 'إجراءات العمل الموحدة')
+    .replace(/\bHRIS\b/g, 'نظام معلومات الموارد البشرية')
+    .replace(/\bKPIs\b/g, 'مؤشرات الأداء الرئيسية')
+    .replace(/\bSLAs\b/g, 'اتفاقيات مستوى الخدمة')
+    .replace(/للفقرة(?=\s*\d)/g, 'للبند')
     .replace(/الفقرة(?=\s*\d)/g, 'البند')
     .replace(/(المستوى)(?: الحالي)?\s*[:：]?\s*(?=\d)/g, 'المستوى ')
     .replace(/لل\s*Clause(?=\s*\d)/gi, 'للبند')
@@ -265,12 +270,17 @@ function outputSafe(value, c) {
   )
   for (const line of prose) {
     const rest = line
-      .replace(/\d+(?:[.,]\d+)?[%٪]/g, (m) =>
-        targets.has(m.replace('٪', '%')) &&
-        !/score|maturity|risk|confidence|درجة|نتيجة|نضج|مخاطر|ثقة/i.test(line)
+      // A business target can share a summary with a maturity statement. Check its own sentence.
+      .replace(/\d+(?:[.,]\d+)?[%٪]/g, (m, index) => {
+        const sentence = line
+          .slice(0, index)
+          .split(/[.!؟\n]/)
+          .at(-1)
+        return targets.has(m.replace('٪', '%')) &&
+          !/score|maturity|risk|confidence|درجة|نتيجة|نضج|مخاطر|ثقة/i.test(sentence)
           ? ''
-          : m,
-      )
+          : m
+      })
       .replace(/ISO\s*9001:2026/gi, '')
       .replace(
         /(?:Clauses?|البنود|البند|بند)\s*\(?([0-9]+(?:\s*(?:[-‑–,،]|and|و)\s*[0-9]+)*)\)?/gi,
@@ -426,6 +436,17 @@ export function route(chat, key) {
         const value = chat
           ? z.string().trim().min(1).max(5000).parse(content.replace(/\*\*/g, ''))
           : report.parse(JSON.parse(content))
+        if (!chat) {
+          // The scorecard owns every score. Discard optional model score annotations in SWOT.
+          for (const entries of Object.values(value.swot)) {
+            for (let i = 0; i < entries.length; i++) {
+              entries[i] = entries[i]
+                .replace(/\s*\((?:درجة|الدرجة|score)\s*[:：]?\s*\d+(?:\/100)?\)/gi, '')
+                .trim()
+              if (!entries[i]) return send(200)
+            }
+          }
+        }
         if (!outputSafe(value, c)) return send(200)
         if (!chat) {
           const named = (name) => c.scores.departments.some((d) => d.ratedCount && d.name === name)
