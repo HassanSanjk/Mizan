@@ -1,3 +1,4 @@
+import { Inline, Ltr, FileLine } from './bidi'
 import { useState } from 'react'
 import { Icon, useLang } from './ui'
 import {
@@ -46,13 +47,18 @@ export function Detail({
   return (
     <>
       <div className="inline wrap detailMetrics">
-        <bdi className="bigNum">{val(r.score)}/100</bdi>
+        <bdi dir="ltr" className="bigNum">
+          {val(r.score)}/100
+        </bdi>
         <Scale score={r.score} />
         <Risk r={r} />
       </div>
       <p className="small muted">
-        {t('Rated practices|الممارسات المقيمة')} {r.rated.length}/{r.items.length} ·{' '}
-        {t('Supported by evidence|مدعومة بالأدلة')} {r.backed}/{r.rated.length} ·{' '}
+        {t('Rated practices|الممارسات المقيمة')}{' '}
+        <Ltr>
+          {r.rated.length}/{r.items.length}
+        </Ltr>{' '}
+        · {t('Supported by evidence|مدعومة بالأدلة')} {r.backed}/{r.rated.length} ·{' '}
         {t('Exposure × impact|التعرض × الأثر')} {r.exposure} × {r.impact}
       </p>
       {w && (
@@ -71,7 +77,9 @@ export function Detail({
                 <div className="comparison">
                   <div>
                     {t('Management rating|تقييم الإدارة')}
-                    <bdi>{w.rating}/5</bdi>
+                    <bdi>
+                      <Ltr>{w.rating}/5</Ltr>
+                    </bdi>
                     {t(levels[w.rating])}
                   </div>
                   <div>
@@ -90,7 +98,7 @@ export function Detail({
                   .filter((e) => e.conflict)
                   .map((e, i) => (
                     <small key={i}>
-                      {e.file} · {t('Row |الصف ')}
+                      <FileLine file={e.file} /> · {t('Row |الصف ')}
                       {e.line} · {e.excerpt}
                     </small>
                   ))}
@@ -105,7 +113,7 @@ export function Detail({
               <p>{recommendation(r, t)}</p>
               <div className="small muted">
                 {a.owners?.[r.d] || t(r.owner)} · {t('Effort|الجهد')} {t(effort[r.effort])} ·{' '}
-                {t('Priority|الأولوية')} {r.priority}/100
+                {t('Priority|الأولوية')} <Ltr>{r.priority}/100</Ltr>
               </div>
               <p>
                 {t('Expected impact|الأثر المتوقع')} · {t(r.outcome)}
@@ -160,7 +168,7 @@ export function Detail({
           {i.evidence.map((e, k) => (
             <div className="record" key={k}>
               <b>
-                {t(e.label)} · {e.value}%
+                {t(e.label)} · <Ltr>{e.value}%</Ltr>
               </b>{' '}
               · {t('Threshold|الحد')}{' '}
               <bdi>
@@ -176,7 +184,7 @@ export function Detail({
                     : 'Unconfirmed|غير مؤكد',
               )}
               <div>
-                <bdi>{e.file}</bdi> · {t('Row |الصف ')}
+                <FileLine file={e.file} /> · {t('Row |الصف ')}
                 {e.line}
               </div>
               <code dir="auto">{e.excerpt}</code>
@@ -222,7 +230,10 @@ export function DepartmentList({ s, select }: Pick<Data, 's' | 'select'>) {
           <span>
             <b>{t(r.name)}</b>
             <small>
-              {r.rated.length}/{r.items.length} {t('rated|مقيّم')} · <Scale score={r.score} />
+              <Ltr>
+                {r.rated.length}/{r.items.length}
+              </Ltr>{' '}
+              {t('rated|مقيّم')} · <Scale score={r.score} />
             </small>
           </span>
           <Bar r={r} />
@@ -264,7 +275,7 @@ export function Lists({ s, select }: Pick<Data, 's' | 'select'>) {
             <span className="between">
               <b>{t(r.short)}</b>
               <span className="badge green">
-                {item.rating}/5 · {t(levels[item.rating])}
+                <Ltr>{item.rating}/5</Ltr> · {t(levels[item.rating])}
               </span>
             </span>
             <span>{t(item.question)}</span>
@@ -429,7 +440,9 @@ export function Roadmap({ a, s, update, select }: Data) {
                       <b>
                         {t(r.short)} · {a.owners?.[r.d] || t(r.owner)}
                       </b>
-                      <span>{milestone(r, k, t)}</span>
+                      <span>
+                        <Inline>{milestone(r, k, t)}</Inline>
+                      </span>
                       <Clause id={r.weakest.id} a={a} />
                     </span>
                   </label>
@@ -437,7 +450,7 @@ export function Roadmap({ a, s, update, select }: Data) {
                     <div className="between small">
                       <span>
                         {t('Effort|الجهد')} · {t(effort[r.effort])}　{t('Priority|الأولوية')} ·{' '}
-                        {r.priority}/100
+                        <Ltr>{r.priority}/100</Ltr>
                       </span>
                       <button className="link" onClick={() => select(r.d)}>
                         {t('Why this action?|لماذا هذا الإجراء؟')}

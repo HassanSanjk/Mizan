@@ -1,0 +1,276 @@
+{
+  "ar": {
+    "key": "mizan.v2-iso.1ru81qp-131bbp5",
+    "model": "openai/gpt-oss-120b",
+    "usage": {
+      "input": 1787,
+      "output": 1737
+    },
+    "score": 63,
+    "maturityLevel": 3,
+    "report": {
+      "executiveSummary": "تهدف الشركة إلى رفع نسبة الشحنات المسلّمة في الموعد إلى 96٪ وتوحيد إجراءات المستودعات في الرياض وجدة والدمام. تواجه الشركة تأخر تقييم أداء السائقين، وإدخال بيانات المخزون يدويًا، وتفاوت زمن معالجة شكاوى العملاء بين الفروع. تتطلب هذه التحديات تحسين عمليات التخطيط والتشغيل وفقًا للبند 8 والبند 9 من ISO 9001:2026. مستوى النضج الحالي وفق CMMI هو المستوى 3، ما يستدعي تعزيز ممارسات الدعم والموارد والقيادة.",
+      "challengeTraceability": [
+        {
+          "challenge": "رفع نسبة الشحنات المسلّمة في الموعد إلى 96٪ وتوحيد إجراءات المستودعات في الرياض وجدة والدمام",
+          "affectedDepartments": [
+            "العمليات",
+            "الجودة"
+          ],
+          "diagnosticLink": "يتعلق الهدف بالبند 8 (التشغيل) لضمان توحيد العمليات وتحسين كفاءة التسليم.",
+          "immediateAction": "إطلاق برنامج توحيد إجراءات المستودعات وتحديد مؤشرات الأداء الرئيسية."
+        },
+        {
+          "challenge": "تأخر تقييم أداء السائقين",
+          "affectedDepartments": [
+            "الموارد البشرية",
+            "العمليات"
+          ],
+          "diagnosticLink": "يرتبط هذا التحدي بالبند 9 (تقييم الأداء) لتحسين قياس الأداء الوظيفي.",
+          "immediateAction": "تطبيق نظام تقييم إلكتروني دوري للسائقين وربطه بخطط التدريب."
+        },
+        {
+          "challenge": "تكرار إدخال بيانات المخزون يدويًا",
+          "affectedDepartments": [
+            "العمليات",
+            "التقنية"
+          ],
+          "diagnosticLink": "يتعلق بالبند 8 (التشغيل) لتقليل الأخطاء وتحسين تدفق المعلومات.",
+          "immediateAction": "تنفيذ حل إدارة مخزون إلكتروني وربطه بنظام النقل."
+        },
+        {
+          "challenge": "تفاوت زمن معالجة شكاوى العملاء بين الفروع",
+          "affectedDepartments": [
+            "تجربة العميل",
+            "العمليات"
+          ],
+          "diagnosticLink": "يرتبط بالبند 9 (تقييم الأداء) لضمان استجابة موحدة للعميل.",
+          "immediateAction": "إنشاء مركز خدمة موحد وتحديد أوقات استجابة قياسية."
+        }
+      ],
+      "priorityFindings": [
+        {
+          "department": "الموارد البشرية",
+          "practice": "تحليل دوران السائقين حسب المسار والوردية",
+          "riskNote": "نقص في ربط بيانات الأداء بالمسار يحد من تحسين الجدولة.",
+          "businessImpact": "تأثير سلبي على كفاءة التسليم وزيادة التكاليف."
+        },
+        {
+          "department": "الموارد البشرية",
+          "practice": "ربط فجوات المهارات بخطط التدريب",
+          "riskNote": "عدم وجود خطة تدريب موجهة يحد من رفع كفاءة السائقين.",
+          "businessImpact": "تأخير في تحسين جودة الخدمة وزيادة المخاطر التشغيلية."
+        },
+        {
+          "department": "الموارد البشرية",
+          "practice": "قياس أثر التدريب على الأداء الوظيفي",
+          "riskNote": "غياب قياس الأثر يمنع تقييم فعالية البرامج التدريبية.",
+          "businessImpact": "إهدار موارد التدريب دون تحسين ملحوظ في الأداء."
+        },
+        {
+          "department": "المبيعات",
+          "practice": "مقارنة توقعات المبيعات بالنتائج الفعلية",
+          "riskNote": "عدم التوافق يحد من التخطيط المالي الدقيق.",
+          "businessImpact": "تأثير سلبي على توقعات الإيرادات وإدارة المخزون."
+        },
+        {
+          "department": "العمليات",
+          "practice": "توثيق إجراءات الإرسال وتسليم الشحنات المبرّدة",
+          "riskNote": "نقص التوثيق يعرض عمليات الشحن للخطأ والتأخير.",
+          "businessImpact": "تراجع في مستوى الخدمة وزيادة شكاوى العملاء."
+        },
+        {
+          "department": "العمليات",
+          "practice": "مطابقة المخزون الفعلي مع نظام إدارة المستودعات",
+          "riskNote": "التباين يسبب أخطاء في التخطيط وإدارة المخزون.",
+          "businessImpact": "زيادة تكلفة التخزين وفقدان الثقة في البيانات."
+        }
+      ],
+      "roadmap": [
+        {
+          "department": "الموارد البشرية",
+          "ownerRole": "مدير الموارد البشرية",
+          "effort": "Medium",
+          "days1to30": "تطبيق نظام تقييم إلكتروني وربطه ببيانات المسار.",
+          "days31to60": "إعداد خطة تدريب موجهة بناءً على فجوات المهارات.",
+          "days61to90": "إطلاق تقارير قياس أثر التدريب وتحديث مؤشرات الأداء."
+        },
+        {
+          "department": "العمليات",
+          "ownerRole": "مدير العمليات",
+          "effort": "High",
+          "days1to30": "تنفيذ نظام إدارة مخزون إلكتروني وتدريب الموظفين.",
+          "days31to60": "توثيق إجراءات الإرسال والتسليم المبرّدة وتحديث إجراءات العمل الموحدة.",
+          "days61to90": "مراجعة مطابقة المخزون الفعلي مع النظام وتطبيق تحسينات."
+        },
+        {
+          "department": "تجربة العميل",
+          "ownerRole": "مدير تجربة العميل",
+          "effort": "Low",
+          "days1to30": "تصميم نموذج مركز خدمة موحد وتحديد أوقات استجابة.",
+          "days31to60": "إطلاق القناة الموحدة وتدريب فرق الدعم.",
+          "days61to90": "متابعة مؤشرات معالجة الشكاوى وتحسين العملية حسب النتائج."
+        },
+        {
+          "department": "المالية",
+          "ownerRole": "مدير المالية",
+          "effort": "Low",
+          "days1to30": "دمج تقارير الانحرافات الجوهرية مع لوحة القيادة التنفيذية.",
+          "days31to60": "تحديث سياسات مراجعة المصروفات وربطها بالنتائج الفعلية.",
+          "days61to90": "إجراء تدقيق دوري للانحرافات وتحسين إجراءات المتابعة."
+        }
+      ],
+      "swot": {
+        "strengths": [
+          "وجود نظام مالي قوي ومراجعة دقيقة للإنحرافات.",
+          "قوة في عمليات الشراء ومطابقة الفواتير."
+        ],
+        "weaknesses": [
+          "تأخر تقييم أداء السائقين وضعف ربط التدريب بالنتائج.",
+          "اعتماد يدوي على إدخال بيانات المخزون."
+        ],
+        "opportunities": [
+          "اعتماد تقنيات رقمية لتوحيد عمليات المستودعات.",
+          "تحسين تجربة العميل عبر مركز خدمة موحد."
+        ],
+        "threats": [
+          "تفاوت زمن معالجة الشكاوى قد يؤثر على سمعة الشركة.",
+          "أخطاء المخزون قد تؤدي إلى خسائر مالية."
+        ]
+      }
+    }
+  },
+  "en": {
+    "key": "mizan.v2-iso.1qnx74c-1yentt6",
+    "model": "openai/gpt-oss-120b",
+    "usage": {
+      "input": 1641,
+      "output": 1223
+    },
+    "score": 63,
+    "maturityLevel": 3,
+    "report": {
+      "executiveSummary": "Rawafid Al-Duroob Logistics seeks to raise on-time shipment performance and harmonize warehouse operations across its three branches. Current readiness indicates gaps in driver appraisal timeliness, stock data integrity, and complaint resolution consistency. Targeted actions aligned with ISO 9001:2026 clauses and the organization’s CMMI Level 3 will strengthen leadership, planning, support, and operational controls.",
+      "challengeTraceability": [
+        {
+          "challenge": "Achieve 96% on-time shipments and standardize warehouse processes at all three branches.",
+          "affectedDepartments": [
+            "Operations",
+            "Customer experience"
+          ],
+          "diagnosticLink": "Strategic objective links to operational performance and customer satisfaction.",
+          "immediateAction": "Define unified shipment KPIs and warehouse SOPs under Clause 8."
+        },
+        {
+          "challenge": "Overdue driver appraisals",
+          "affectedDepartments": [
+            "HR"
+          ],
+          "diagnosticLink": "HR practice of tracking driver turnover is weak (Clause 7).",
+          "immediateAction": "Implement a schedule for driver performance reviews in the HR system per Clause 7."
+        },
+        {
+          "challenge": "Duplicate manual stock entries",
+          "affectedDepartments": [
+            "Operations"
+          ],
+          "diagnosticLink": "Stock reconciliation practice is deficient (Clause 8).",
+          "immediateAction": "Introduce a single-entry digital inventory capture process under Clause 8."
+        },
+        {
+          "challenge": "Inconsistent complaint handling times across branches",
+          "affectedDepartments": [
+            "Customer experience",
+            "Operations"
+          ],
+          "diagnosticLink": "Complaint resolution variance impacts performance evaluation (Clause 9).",
+          "immediateAction": "Standardize complaint response workflow and metrics per Clause 9."
+        }
+      ],
+      "priorityFindings": [
+        {
+          "department": "HR",
+          "practice": "Track driver turnover by route and shift",
+          "riskNote": "Lack of visibility hampers workforce planning and on-time delivery.",
+          "businessImpact": "Potential delays and increased operational cost."
+        },
+        {
+          "department": "HR",
+          "practice": "Map skill gaps to training plans",
+          "riskNote": "Unaddressed skill gaps reduce driver efficiency.",
+          "businessImpact": "Undermines shipment reliability."
+        },
+        {
+          "department": "Operations",
+          "practice": "Reconcile physical stock with warehouse system records",
+          "riskNote": "Data duplication leads to inventory inaccuracies.",
+          "businessImpact": "Risks stockouts and excess holding costs."
+        },
+        {
+          "department": "Operations",
+          "practice": "Document dispatch and cold-chain handoffs",
+          "riskNote": "Missing handoff records affect traceability and compliance.",
+          "businessImpact": "Compromises service quality and customer trust."
+        },
+        {
+          "department": "Customer experience",
+          "practice": "Inconsistent complaint handling times across branches",
+          "riskNote": "Variable response times erode client confidence.",
+          "businessImpact": "Potential loss of key accounts."
+        }
+      ],
+      "roadmap": [
+        {
+          "department": "HR",
+          "ownerRole": "HR Manager",
+          "effort": "Medium",
+          "days1to30": "Deploy automated driver appraisal reminders and tracking dashboard.",
+          "days31to60": "Integrate skill-gap analysis with training calendar.",
+          "days61to90": "Validate appraisal completion rates against target."
+        },
+        {
+          "department": "Operations",
+          "ownerRole": "Operations Manager",
+          "effort": "High",
+          "days1to30": "Implement barcode-based inventory capture to eliminate duplicate entries.",
+          "days31to60": "Establish real-time stock reconciliation reports.",
+          "days61to90": "Standardize dispatch and cold-chain handoff documentation."
+        },
+        {
+          "department": "Customer experience",
+          "ownerRole": "Customer Service Lead",
+          "effort": "Low",
+          "days1to30": "Create a unified complaint logging template.",
+          "days31to60": "Set branch-level response time targets and monitor via dashboard.",
+          "days61to90": "Conduct root-cause analysis on outliers and refine process."
+        },
+        {
+          "department": "Operations",
+          "ownerRole": "Logistics Director",
+          "effort": "Medium",
+          "days1to30": "Define on-time shipment KPI aligned with strategic objective.",
+          "days31to60": "Roll out SOPs for warehouse handling across all branches.",
+          "days61to90": "Audit KPI adherence and adjust resources as needed."
+        }
+      ],
+      "swot": {
+        "strengths": [
+          "Strong financial reporting controls",
+          "Effective invoice-receipt matching"
+        ],
+        "weaknesses": [
+          "Inconsistent HR performance tracking",
+          "Manual inventory processes"
+        ],
+        "opportunities": [
+          "Leverage digital tools for driver appraisal automation",
+          "Standardize complaint handling to boost customer loyalty"
+        ],
+        "threats": [
+          "Operational delays affecting on-time shipment target",
+          "Data integrity issues leading to inventory mismanagement"
+        ]
+      }
+    }
+  }
+}

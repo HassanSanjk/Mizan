@@ -177,7 +177,7 @@ try {
   const sa = fx.demo(true)
   const saPayload = compact(sa, full, translate(true), true)
   const clauseText =
-    'تستهدف الشركة 96٪ من الشحنات في الموعد. مستوى النضج الحالي هو المستوى 4. وحّد SOPs وفقًا للفقرة 8.'
+    'تستهدف الشركة 96٪ من الشحنات في الموعد. مستوى النضج الحالي هو المستوى 3. وحّد SOPs وفقًا للفقرة 8.'
   global.fetch = async () => ({
     ok: true,
     json: async () => ({ choices: [{ message: { content: clauseText } }] }),
@@ -188,7 +188,7 @@ try {
   )
   assert.equal(
     saChat.answer,
-    'تستهدف الشركة 96٪ من الشحنات في الموعد. مستوى النضج الحالي هو المستوى 4. وحّد إجراءات العمل الموحدة وفقًا للبند 8.',
+    'تستهدف الشركة 96٪ من الشحنات في الموعد. مستوى النضج الحالي هو المستوى 3. وحّد إجراءات العمل الموحدة وفقًا للبند 8.',
   )
   global.fetch = async () => ({ ok: false, status: 429 })
   assert.equal((await call()).available, false)

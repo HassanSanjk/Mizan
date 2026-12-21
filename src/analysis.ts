@@ -1,9 +1,11 @@
-import { type Assessment, type Results, band, val } from './engine'
+import { listHeading, cleanPercents } from './format'
+import { type Assessment, type Results, band, val, demo } from './engine'
 import { type Translate, departments } from './catalog'
 import { combined, iso, rollup, clauseOf } from './data/standards'
 
 export const digits = (s: string) =>
   s.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) & 15))
+const originalSaudiProfile = demo(true).profile
 export function localized(a: Assessment, ar: boolean): Assessment {
   if (!a.saudi) return a
   if (ar) return a
@@ -18,6 +20,10 @@ export function localized(a: Assessment, ar: boolean): Assessment {
       'Achieve 96% on-time shipments and standardize warehouse processes at all three branches.',
     challenge:
       'Overdue driver appraisals, duplicate manual stock entries, inconsistent complaint handling times across branches.',
+  }
+  // Localize only seeded fields. Never replace an edited priority with its sample translation.
+  for (const k of Object.keys(originalSaudiProfile) as (keyof typeof originalSaudiProfile)[]) {
+    if (a.profile[k] !== originalSaudiProfile[k]) profile[k] = a.profile[k]
   }
   return { ...a, profile }
 }
@@ -192,7 +198,7 @@ export function commitments(a: Assessment, s: Results, t: Translate) {
       .split(
         /[,،;؛\n]+|[.!؟](?=\s|$)|\s+(?:or|and)\s+(?=(?:security|no |manual|missed|privacy|infection))/i,
       )
-      .map((x) => x.trim())
+      .map((x, i) => cleanPercents(listHeading(x, i)))
       .filter(Boolean)
       .map((challenge) => {
         const clinic = a.profile.industry.startsWith('Healthcare')
@@ -230,6 +236,7 @@ export function commitments(a: Assessment, s: Results, t: Translate) {
 }
 export function cacheKey(a: Assessment, ar: boolean) {
   const data = JSON.stringify([
+    'bands-2026-2',
     a.profile,
     a.mode,
     a.scope,

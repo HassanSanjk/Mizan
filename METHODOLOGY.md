@@ -21,9 +21,9 @@ Only practices in the current scope count. The question bank has 12 departments 
 | 4 | Managed | Owners measure results and close gaps | 75 |
 | 5 | Optimized | Experiments are evaluated and improvements verified | 100 |
 
-Points equal (rating − 1) × 25. Average rated practices within each department. Average department scores using equal weights, excluding departments with no ratings. Round only for display. Map the unrounded mean to the nearest anchor, with cutoffs at 12.5, 37.5, 62.5 and 87.5. Ties round up. A rated 1 earns zero points. An unrated practice earns no value and has no weight.
+Points equal (rating − 1) × 25. Average rated practices within each department. Average department scores using equal weights, excluding departments with no ratings. Round only the displayed score. Classify that score as Initial (0–24), Developing (25–49), Defined (50–74), Managed (75–89) or Optimized (90–100). A rated 1 earns zero points. An unrated practice earns no value and has no weight.
 
-**Legacy Al Noor example.** The fictional HR answers are 4, 2, 3, 3, 2, 2, 3 and 2. Their mean is 2.625. Subtract 1 and multiply by 25 to get 40.625, displayed as 41. The mean of all 12 department scores is 63.1366, displayed as 63 and classified as Managed. Editing the HR review answer from 4 to 1 activates a ninth question. With that follow-up unanswered, HR becomes 31.25 and the organization displays 62.
+**Legacy Al Noor example.** The fictional HR answers are 4, 2, 3, 3, 2, 2, 3 and 2. Their mean is 2.625. Subtract 1 and multiply by 25 to get 40.625, displayed as 41. The mean of all 12 department scores is 63.1366, displayed as 63 and classified as Defined. Editing the HR review answer from 4 to 1 activates a ninth question. With that follow-up unanswered, HR becomes 31.25 and the organization displays 62.
 
 ## 3. Distinguish coverage from evidence
 
@@ -113,6 +113,6 @@ The combined lens is aligned with ISO 9001:2026 (Readiness Guide) and uses a CMM
 | 9 · Performance evaluation | 27 |
 | 10 · Improvement | 9 |
 
-Each ID maps to exactly one clause in **src/data/standards.ts**. A clause mean uses the points of its active, rated practices and is rounded once. Without a rated practice the score is absent. A rating of 1 counts as an assessed zero. Readiness bands are Mizan's own internal interpretation. See the [UKAS transition bulletin](https://www.ukas.com/resources/technical-bulletins/qms-iso-9001-2026-transition/) for transition dates.
+Each ID maps to exactly one clause in **src/data/standards.ts**. A clause mean uses the points of its active, rated practices and is rounded once. Without a rated practice the score is absent. A rating of 1 counts as an assessed zero. Readiness bands are Mizan's own internal interpretation. See the [transition bulletin](https://www.ukas.com/resources/technical-bulletins/qms-iso-9001-2026-transition/) for transition dates.
 
 Diagnostic readiness guide aligned with ISO 9001:2026 (Clauses 4–10) and CMMI maturity levels (1–5). Not an official certification audit, accreditation, or legal compliance opinion.

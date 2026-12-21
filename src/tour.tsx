@@ -1,3 +1,5 @@
+import { Inline, Ltr } from './bidi'
+import { Scale } from './standards'
 import { localized } from './analysis'
 import { englishSamples } from './engine'
 import { useEffect } from 'react'
@@ -265,11 +267,15 @@ export function GuidedTour({
                   </div>
                   <p className="tourGoal">
                     <Icon name="Target" />
-                    {saudi
-                      ? t(
+                    {saudi ? (
+                      <Inline>
+                        {t(
                           'Aim to deliver 96% of shipments on time across three branches.|هدف الشركة تسليم 96٪ من الشحنات في الموعد المحدد.',
-                        )
-                      : a.profile.objective}
+                        )}
+                      </Inline>
+                    ) : (
+                      a.profile.objective
+                    )}
                   </p>
                 </div>
               </>
@@ -302,10 +308,7 @@ export function GuidedTour({
                             : t(metrics[o.metric][0])}
                         </span>
                         <strong>
-                          <bdi dir="ltr">
-                            {o.value}
-                            {t('%|٪')}
-                          </bdi>
+                          <bdi dir="ltr">{o.value}%</bdi>
                         </strong>
                       </summary>
                       <p>
@@ -343,7 +346,7 @@ export function GuidedTour({
                   {[
                     [t('Practice|الممارسة'), (rate - 1) * 25],
                     [t('HR|الموارد البشرية'), val(trial.rows.find((r) => r.d === 1)!.score)],
-                    [t('Overall|المنشأة'), trial.score?.toFixed(1)],
+                    [t('Overall|المنشأة'), val(trial.score)],
                   ].map(([l, v]) => (
                     <div key={l}>
                       <small>{l}</small>
@@ -351,6 +354,7 @@ export function GuidedTour({
                     </div>
                   ))}
                 </div>
+                <Scale score={trial.score} />
                 <p className="small">
                   {t(
                     'Scores out of 100. Try a quick, comprehensive or document-based assessment from Home.|تُعرض النتائج من 100. من الصفحة الرئيسية، يمكنك اختيار تقييم سريع أو شامل أو تقييم يستند إلى المستندات.',
@@ -372,25 +376,19 @@ export function GuidedTour({
                   <div>
                     <small>{t('Management rating|تقييم الإدارة')}</small>
                     <strong>
-                      <bdi>{w.rating}/5</bdi>
+                      <Ltr>{w.rating}/5</Ltr>
                     </strong>
                   </div>
                   <div>
                     <small>{t('Signed reviews|نسبة الإنجاز')}</small>
                     <strong>
-                      <bdi dir="ltr">
-                        {e.value}
-                        {t('%|٪')}
-                      </bdi>
+                      <bdi dir="ltr">{e.value}%</bdi>
                     </strong>
                   </div>
                   <div>
                     <small>{t('Target|المستهدف')}</small>
                     <strong>
-                      <bdi dir="ltr">
-                        {e.target}
-                        {t('%|٪')}
-                      </bdi>
+                      <bdi dir="ltr">{e.target}%</bdi>
                     </strong>
                   </div>
                 </div>
@@ -457,8 +455,11 @@ export function GuidedTour({
               <div className="scenePad">
                 <div className="between">
                   <h2>{t('Decision summary|ملخص خطة العمل')}</h2>
-                  <b className="accent">{val(s.score)}/100</b>
+                  <b className="accent">
+                    <Ltr>{val(s.score)}/100</Ltr>
+                  </b>
                 </div>
+                <Scale score={s.score} />
                 <div className="facts">
                   <div>
                     <small>{t('Open reviews|تقييمات متأخرة')}</small>

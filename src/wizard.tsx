@@ -1,3 +1,4 @@
+import { Inline, Ltr, FileLine } from './bidi'
 import { useEffect, useState } from 'react'
 import { anchors, departments, industries, levels } from './catalog'
 import { type Assessment, type Profile, modes, questions, practice, trace, analyze } from './engine'
@@ -361,12 +362,15 @@ export function Wizard({
               </p>
               {trace(a, id).map((e, i) => (
                 <div className="notice" key={i}>
-                  {t(e.label)} · {e.value}% · <bdi>{e.file}</bdi> · {t('Row |الصف ')}
+                  {t(e.label)} · <Ltr>{e.value}%</Ltr> · <FileLine file={e.file} /> ·{' '}
+                  {t('Row |الصف ')}
                   {e.line}
                 </div>
               ))}
               <span className="stdTag">
-                {t('CMMI-aligned maturity scale (1–5)|مقياس نضج متوافق مع CMMI (1–5)')}
+                <Inline>
+                  {t('CMMI-aligned maturity scale (1–5)|مقياس نضج متوافق مع CMMI (1–5)')}
+                </Inline>
               </span>
               {[1, 2, 3, 4, 5].map((n) => (
                 <button

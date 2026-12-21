@@ -50,7 +50,22 @@ for (let rating = 1; rating <= 5; rating++) {
 }
 a.answers = { '0.0': 5, 0.1: 3, '1.0': 1 }
 assert.equal(analyze(a).score, 37.5)
-assert.equal(band(37.5), 3)
+assert.equal(band(37.5), 2)
+for (const [score, level] of [
+  [null, 0],
+  [0, 1],
+  [24, 1],
+  [25, 2],
+  [49, 2],
+  [50, 3],
+  [63, 3],
+  [74, 3],
+  [75, 4],
+  [89, 4],
+  [90, 5],
+  [100, 5],
+])
+  assert.equal(band(score), level)
 a.scope = [0]
 assert.equal(analyze(a).score, 75)
 a.mode = 1

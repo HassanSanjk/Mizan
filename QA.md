@@ -43,3 +43,9 @@ node tests/probe.mjs http://127.0.0.1:4173/ logistics clinic ar
 ```
 
 Mock responses and local tokenizer estimates never qualify as live usage. Provider timeouts and validation failures must leave a usable report with an explicit fallback label.
+
+## Saudi sample regression
+
+Run `node tests/polish.cjs http://127.0.0.1:4173/` with the current build served. The script intercepts analysis requests, expects zero for the original sample in both languages and one for a new analysis after an edit. It also checks print rendering, the revised bands, business percentages and traceability headings.
+
+The sample fixtures are versioned by the input fingerprint and stored in **src/data/demo-synthesis.json**. Regeneration is a deliberate release step that consumes Groq quota. When the underlying assessment changes, use `node --env-file=.env.local tests/bake-demo.mjs ar en` from the project root. Only validated primary-model reports are accepted. Review both narratives and their action rows, rebuild and run `npm run release:examples`. Never run the generator as a production build step.

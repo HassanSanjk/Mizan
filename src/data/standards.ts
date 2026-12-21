@@ -49,7 +49,7 @@ export function rollup(s: Results) {
   })
 }
 export const disclaimer =
-  'Diagnostic readiness guide aligned with ISO 9001:2026 (Clauses 4–10) and CMMI maturity levels (1–5). Not an official certification audit, accreditation, or legal compliance opinion.|أداة تشخيصية استرشادية متوافقة مع بنود ISO 9001:2026 (البنود 4–10) ومستويات نضج CMMI (1–5). لا تُعد تدقيق شهادة رسمي أو اعتماداً أو رأياً قانونياً للامتثال.'
+  'Diagnostic readiness guide aligned with ISO 9001:2026 (Clauses 4–10) and CMMI maturity levels (1–5). Not an official certification audit, accreditation, or legal compliance opinion.|أداة تشخيصية استرشادية متوافقة مع معيار ISO 9001:2026، البنود (4–10) ومستويات نضج CMMI (1–5). لا تُعد تدقيق شهادة رسمي أو اعتماداً أو رأياً قانونياً للامتثال.'
 export const scale = 'CMMI-aligned 1–5 scale|مقياس نضج متوافق مع CMMI (1–5)'
 export const transition =
-  'ISO 9001:2026 was published in September 2026. Organizations holding ISO 9001:2015 certification have until September 30, 2029 to transition. Use these priorities to prepare for discussions with an accredited auditor.|صدر معيار ISO 9001:2026 في سبتمبر 2026. تنتهي مهلة انتقال المنشآت الحاصلة على شهادة ISO 9001:2015 في 30 سبتمبر 2029. استخدم الأولويات للاستعداد لمناقشتها مع مدقّق معتمد.'
+  'ISO 9001:2026 was published in September 2026. Organizations holding ISO 9001:2015 certification have until September 30, 2029 to transition. Review these priorities before engaging an accredited auditor.|صدر معيار ISO 9001:2026 في سبتمبر 2026. تنتهي مهلة انتقال المنشآت الحاصلة على شهادة ISO 9001:2015 في 30 سبتمبر 2029. حدّد أولويات التحسين لمناقشتها مع مدقق معتمد.'

@@ -1,3 +1,4 @@
+import { Inline } from './bidi'
 import { useState } from 'react'
 import { type Results, type Row, val, band } from './engine'
 import { levels } from './catalog'
@@ -49,7 +50,9 @@ export function Gauge({ s, method }: { s: Results; method: () => void }) {
         </div>
       </div>
       <div className="center">
-        <div className="stdTag">{t('CMMI-aligned 1–5|متوافق مع CMMI من 1 إلى 5')}</div>
+        <div className="stdTag">
+          <Inline>{t('CMMI-aligned 1–5|متوافق مع CMMI (1–5)')}</Inline>
+        </div>
         {s.confidence === 0 && (
           <div className="unverified">{t('Self-reported · Unverified|تقييم ذاتي · غير موثق')}</div>
         )}

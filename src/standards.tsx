@@ -1,7 +1,8 @@
+import { Inline, Ltr } from './bidi'
 import { useLang } from './ui'
 import { anchors, levels, departments } from './catalog'
 import { clauses, clauseOf, rollup, scale, disclaimer, transition, iso } from './data/standards'
-import { type Results, type Assessment, band, val } from './engine'
+import { type Results, type Assessment, band, val, maturityBands } from './engine'
 export function Scale({ score }: { score?: number | null }) {
   const { t } = useLang()
   return (
@@ -12,7 +13,7 @@ export function Scale({ score }: { score?: number | null }) {
           {band(score)} · {t(levels[band(score)])} ·{' '}
         </>
       )}
-      {t(scale)}
+      <Inline>{t(scale)}</Inline>
     </span>
   )
 }
@@ -21,7 +22,7 @@ export function Clause({ id, a }: { id: string; a: Assessment }) {
     c = clauseOf(id)
   return iso(a) ? (
     <span className="stdTag">
-      <bdi>ISO 9001:2026</bdi> · {t('Clause|البند')} {c} — {t(clauses[c - 4])}
+      <Ltr>ISO 9001:2026</Ltr> · {t('Clause|البند')} {c} — {t(clauses[c - 4])}
     </span>
   ) : null
 }
@@ -29,11 +30,13 @@ export function Disclaimer({ enabled }: { enabled: boolean }) {
   const { t } = useLang()
   return (
     <p className="legal">
-      {t(
-        enabled
-          ? disclaimer
-          : 'CMMI-aligned 1–5 scale for internal diagnosis only. This is not an appraisal or a compliance opinion.|مقياس نضج متوافق مع CMMI من 1 إلى 5 للتشخيص الداخلي فقط. لا يمثل تقييمًا رسميًا أو رأيًا بشأن الامتثال.',
-      )}
+      <Inline>
+        {t(
+          enabled
+            ? disclaimer
+            : 'CMMI-aligned 1–5 scale for internal diagnosis only. This is not an appraisal or a compliance opinion.|مقياس نضج متوافق مع CMMI من 1 إلى 5 للتشخيص الداخلي فقط. لا يمثل تقييمًا رسميًا أو رأيًا بشأن الامتثال.',
+        )}
+      </Inline>
     </p>
   )
 }
@@ -41,14 +44,17 @@ export function MethodTable() {
   const { t } = useLang()
   return (
     <div className="methodScale">
-      <h3>{t(scale)}</h3>
+      <h3>
+        <Inline>{t(scale)}</Inline>
+      </h3>
       <table>
         <thead>
           <tr>
             {[
               'Rating|التقييم',
               'Mizan level|مستوى ميزان',
-              'Points|النقاط',
+              'Practice points|نقاط الممارسة',
+              'Score range|نطاق الدرجة',
               'Observed practice|وصف الممارسة',
             ].map((l) => (
               <th key={l}>{t(l)}</th>
@@ -56,20 +62,27 @@ export function MethodTable() {
           </tr>
         </thead>
         <tbody>
-          {levels.slice(1).map((name, i) => (
+          {maturityBands.map(({ rating, points, min, max, label: name }) => (
             <tr key={name}>
-              <td>{i + 1}</td>
+              <td>{rating}</td>
               <td>{t(name)}</td>
-              <td>{i * 25}</td>
-              <td>{t(anchors[i + 1])}</td>
+              <td>{points}</td>
+              <td>
+                <Ltr>
+                  {min}–{max}
+                </Ltr>
+              </td>
+              <td>{t(anchors[rating])}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="small">
-        {t(
-          'These are Mizan’s own diagnostic anchors, not official CMMI level names or an appraisal.|هذه أوصاف استرشادية خاصة بميزان، ولا تمثل المسميات الرسمية لمستويات CMMI أو تقييمًا رسميًا.',
-        )}
+        <Inline>
+          {t(
+            'These are Mizan’s own diagnostic anchors, not official CMMI level names or an appraisal.|هذه أوصاف استرشادية خاصة بميزان، ولا تمثل المسميات الرسمية لمستويات CMMI أو تقييمًا رسميًا.',
+          )}
+        </Inline>
       </p>
     </div>
   )
@@ -87,9 +100,17 @@ export function Readiness({
   if (!iso(a)) return null
   return (
     <section className={select ? 'readiness card' : 'readiness'}>
-      <h2>{t('ISO 9001:2026 Readiness Overview|نظرة عامة على الجاهزية لمعيار ISO 9001:2026')}</h2>
+      <h2>
+        <Inline>
+          {t('ISO 9001:2026 Readiness Overview|نظرة عامة على الجاهزية لمعيار ISO 9001:2026')}
+        </Inline>
+      </h2>
       <p className="small">
-        {t('Aligned with ISO 9001:2026 (Readiness Guide)|متوافق مع ISO 9001:2026 (دليل الجاهزية)')}
+        <Inline>
+          {t(
+            'Aligned with ISO 9001:2026 (Readiness Guide)|متوافق مع ISO 9001:2026 (دليل الجاهزية)',
+          )}
+        </Inline>
       </p>
       <div className="stdRow stdHeader">
         {['Clause|البند', 'Score|الدرجة', 'Rated|المقيّم', 'Readiness|الجاهزية'].map((l) => (
@@ -103,9 +124,9 @@ export function Readiness({
               {clause} · {t(name)}
             </span>
             <b>{val(score)}</b>
-            <bdi dir="ltr">
+            <Ltr>
               {ratedCount}/{practices.length}
-            </bdi>
+            </Ltr>
             <span>
               {t(
                 score === null
@@ -126,7 +147,7 @@ export function Readiness({
               <button className="rowButton" key={i.id} onClick={() => select(i.d)}>
                 <b>{t(departments[i.d].short)}</b>
                 <span>{t(i.question)}</span>
-                <bdi>{i.rating ? i.rating + '/5' : '—'}</bdi>
+                <Ltr>{i.rating ? i.rating + '/5' : '—'}</Ltr>
               </button>
             ))}
           </details>
@@ -137,19 +158,14 @@ export function Readiness({
         )
       })}
       <p className="small">
-        {t(
-          'Mean of rated practices. Mizan bands are 0–39, 40–74 and 75–100.|متوسط درجات الممارسات المقيّمة. نطاقات ميزان هي 0–39 و40–74 و75–100.',
-        )}
+        <Inline>
+          {t(
+            'Mean of rated practices. Mizan bands are 0–39, 40–74 and 75–100.|متوسط درجات الممارسات المقيّمة. نطاقات ميزان هي 0–39، 40–74، 75–100.',
+          )}
+        </Inline>
       </p>
       <p className="small">
-        {t(transition)}{' '}
-        <a
-          href="https://www.ukas.com/resources/technical-bulletins/qms-iso-9001-2026-transition/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          UKAS ↗
-        </a>
+        <Inline>{t(transition)}</Inline>
       </p>
       <Disclaimer enabled />
     </section>

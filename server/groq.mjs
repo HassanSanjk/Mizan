@@ -171,7 +171,12 @@ function prompt(c, chat) {
     c.scores.evidenceConfidence === 0
       ? 'Mention self-reported ratings pending record verification.'
       : '',
-    'No certification, accreditation, audit or compliance claims.',
+    'Never use terms compliance, certification, accreditation or audit. Readiness only.',
+    ...(!ar && !chat
+      ? [
+          'Write sector-specific actions and concise professional prose. No numeric scores or evidence values, including SWOT. Only mention the verbatim business target (no space before %), ISO clauses and current CMMI level. Keep challenge labels verbatim. No other digits. Never add targets, deadlines in hours, example numbers, percentages, dates or quantities to any action.',
+        ]
+      : []),
     c.frameworkLens === 'cmmi_only'
       ? 'CMMI-aligned scale only. Omit ISO.'
       : 'Aligned with ISO 9001:2026 (Readiness Guide). Use only mapped Clause N (4–10) in findings and current CMMI level in actions. No subclauses.',

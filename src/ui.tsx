@@ -129,7 +129,7 @@ export function Method({ enabled = true }: { enabled?: boolean }) {
       </p>
       <p>
         {t(
-          'The nearest anchor sets the maturity level. Initial 0, Developing 25, Defined 50, Managed 75 and Optimized 100. Ties round up. Missing answers are Not Assessed.|يحدد أقرب مستوى درجة النضج. أولي 0، قيد التطوير 25، محدد 50، مُدار 75 ومحسّن 100. يُقرّب التعادل للأعلى. نعرض «لم يُقيّم» عند نقص المعلومات.',
+          'Each practice earns the points in the table. The displayed average determines the maturity level. Unrated items are excluded.|يبيّن الجدول نقاط كل تقييم. يحدّد المتوسط المعروض مستوى النضج، وتُستبعد الممارسات غير المقيّمة.',
         )}
       </p>
       <h3>{t('Coverage and evidence|التغطية والأدلة')}</h3>

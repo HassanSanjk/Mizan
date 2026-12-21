@@ -1,3 +1,4 @@
+import { Ltr } from './bidi'
 import { useState } from 'react'
 import {
   analyze,
@@ -267,7 +268,7 @@ export function Brief({ a, s, update, select, go }: Data & { go: (p: number) => 
         <div className="between">
           <h2>{t('Decision for the next 30 days|أولويات الشهر المقبل')}</h2>
           <span className="badge green">
-            {t('Maturity|النضج')} {val(s.score)}/100
+            {t('Maturity|النضج')} <Ltr>{val(s.score)}/100</Ltr>
           </span>
         </div>
         {first ? (

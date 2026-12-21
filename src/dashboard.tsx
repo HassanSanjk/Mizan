@@ -1,3 +1,5 @@
+import { Inline, Ltr, FileLine } from './bidi'
+import { percent } from './format'
 import { useState, useEffect } from 'react'
 import {
   type Assessment,
@@ -64,7 +66,7 @@ function Report({ data, analysis }: { data: Data; analysis: ReturnType<typeof us
           {t('Print or save PDF|طباعة أو حفظ PDF')}
         </button>
       </div>
-      <div className="paper card">
+      <div className="paper card" data-sample={analysis.baked || undefined}>
         <div className="reportHead">
           <Brand />
           <span>{t('01   /   Overview|01   /   نظرة عامة')}</span>
@@ -85,24 +87,39 @@ function Report({ data, analysis }: { data: Data; analysis: ReturnType<typeof us
         <div className="reportStats">
           <div>
             {t('Maturity|النضج')}
-            <b>{val(s.score)}/100</b>
+            <b>
+              <Ltr>{val(s.score)}/100</Ltr>
+            </b>
+            {s.score !== null && t('Level |المستوى ') + band(s.score) + ' · '}
             {t(levels[band(s.score)])}
           </div>
           <div>
             {t('Coverage|التغطية')}
-            <b>{s.coverage}%</b>
-            {s.rated}/{s.ids.length} {t('rated|مقيّم')}
+            <b>
+              <Ltr>{s.coverage}%</Ltr>
+            </b>
+            <Ltr>
+              {s.rated}/{s.ids.length}
+            </Ltr>{' '}
+            {t('rated|مقيّم')}
           </div>
           <div>
             {t('Evidence confidence|نسبة التقييمات المدعومة')}
-            <b>{s.confidence === null ? '—' : s.confidence + '%'}</b>
-            {s.backed}/{s.rated} {t('supported|مدعوم')}
+            <b>
+              <Ltr>{s.confidence === null ? '—' : s.confidence + '%'}</Ltr>
+            </b>
+            <Ltr>
+              {s.backed}/{s.rated}
+            </Ltr>{' '}
+            {t('supported|مدعوم')}
           </div>
         </div>
         <h3>
-          {t('Executive summary|الملخص التنفيذي')} · {source}
+          {t('Executive summary|الملخص التنفيذي')} · <span className="badge green">{source}</span>
         </h3>
-        <p>{text}</p>
+        <p>
+          <Inline>{text}</Inline>
+        </p>
         <Scale score={s.score} />
         <div className="reportRow">
           <b>{t('Department|الإدارة')}</b>
@@ -117,9 +134,13 @@ function Report({ data, analysis }: { data: Data; analysis: ReturnType<typeof us
               <b>{val(r.score)}</b>
               <Bar r={r} />
             </div>
-            <span>{r.risk ? r.risk + '/25' : '—'}</span>
             <span>
-              {r.rated.length}/{r.items.length}
+              <Ltr>{r.risk ? r.risk + '/25' : '—'}</Ltr>
+            </span>
+            <span>
+              <Ltr>
+                {r.rated.length}/{r.items.length}
+              </Ltr>
             </span>
           </div>
         ))}
@@ -145,16 +166,22 @@ function Report({ data, analysis }: { data: Data; analysis: ReturnType<typeof us
             <div className="between">
               <b>{t(r.name)}</b>
               <span>
-                {t('Risk|المخاطر')} {r.risk}/25
+                {t('Risk|المخاطر')} <Ltr>{r.risk}/25</Ltr>
               </span>
             </div>
-            <p>{finding(r, t)}</p>
+            <p>
+              <Inline>{finding(r, t)}</Inline>
+            </p>
             <Clause a={a} id={r.weakest.id} />
             {r.weakest.evidence.length > 0 && (
               <small>
-                {r.weakest.evidence
-                  .map((e) => e.file + ' #' + e.line + ' · ' + t(e.label) + ' ' + e.value + '%')
-                  .join(t(', |، '))}
+                {r.weakest.evidence.map((e, i) => (
+                  <span key={i}>
+                    {i > 0 ? t(', |، ') : null}
+                    <FileLine file={e.file} line={e.line} /> · {t(e.label)}{' '}
+                    <Ltr>{percent(e.value)}</Ltr>
+                  </span>
+                ))}
               </small>
             )}
             <p>
@@ -172,7 +199,7 @@ function Report({ data, analysis }: { data: Data; analysis: ReturnType<typeof us
         )}
         {s.strengths.slice(0, 5).map((x) => (
           <p key={x.item.id}>
-            {t(x.item.question)} · {x.item.rating}/5
+            {t(x.item.question)} · <Ltr>{x.item.rating}/5</Ltr>
           </p>
         ))}
         <Narrative analysis={analysis} a={a} s={s} />
@@ -209,10 +236,12 @@ function Report({ data, analysis }: { data: Data; analysis: ReturnType<typeof us
                 <Clause a={a} id={r.weakest.id} />
                 {phases.map((l, k) => (
                   <div key={k}>
-                    <strong>{t(l)}</strong>
+                    <strong>
+                      <Inline>{t(l)}</Inline>
+                    </strong>
                     <span>
                       {a.done[taskKey(r, k)] ? t('Completed · |مكتمل · ') : ''}
-                      {milestone(r, k, t)}
+                      <Inline>{milestone(r, k, t)}</Inline>
                     </span>
                   </div>
                 ))}
@@ -310,7 +339,9 @@ export function Dashboard({
         </h2>
         <span className="badge green">{source}</span>
       </div>
-      <p>{text}</p>
+      <p>
+        <Inline>{text}</Inline>
+      </p>
       <div className="inline wrap">
         {first && (
           <button className="link" onClick={() => select(first.d)}>
@@ -460,11 +491,13 @@ export function Dashboard({
                 ].map(([label, n, note, progress]) => (
                   <button key={label} onClick={() => setModal('method')}>
                     <span>{label}</span>
-                    <bdi>{n}</bdi>
+                    <Ltr>{n}</Ltr>
                     <span className="progress">
                       <i style={{ transform: 'scaleX(' + Number(progress) / 100 + ')' }} />
                     </span>
-                    <small>{note}</small>
+                    <small>
+                      <Inline>{String(note)}</Inline>
+                    </small>
                   </button>
                 ))}
               </section>

@@ -242,3 +242,73 @@
     unicode-bidi: isolate;
   }
 }
+
+.ltrToken,
+.paper .ltrToken {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  max-width: 100%;
+}
+.ltrToken:has(> bdi) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media print {
+  .paper .ltrToken {
+    break-inside: avoid;
+  }
+  .paper .reportFinding small {
+    display: block;
+    margin-block: 4pt;
+  }
+  .paper .methodScale {
+    break-before: auto;
+  }
+}
+
+@media print {
+  .paper .reportSwot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16pt;
+    margin-block-start: 8pt;
+    break-inside: avoid;
+  }
+  .paper[data-sample] .readiness {
+    break-before: page;
+  }
+  .paper .advice article {
+    padding-block: 3pt;
+  }
+  html[lang] .paper .advice p {
+    margin: 2pt 0;
+    line-height: 1.34;
+  }
+  .paper .printTask {
+    margin-block: 6pt 0;
+  }
+  .paper .printTask > div:not(.between) {
+    padding-block: 2pt;
+    line-height: 1.35;
+  }
+  .paper .printTask > .between {
+    padding: 3pt 6pt;
+  }
+  .paper .printTask > .stdTag {
+    margin-top: 3pt;
+  }
+  .paper footer .legal {
+    margin: 7pt 0 0;
+  }
+  .paper .legal {
+    max-width: 100%;
+    padding: 7pt;
+  }
+  .paper .reportRow {
+    padding-block: 3pt;
+  }
+}

@@ -3,8 +3,8 @@ export const levels = [
   'Initial|أولي',
   'Developing|قيد التطوير',
   'Defined|محدد',
-  'Managed|مُدار',
-  'Optimized|محسّن',
+  'Managed|مدار',
+  'Optimized|محسن',
 ]
 export const anchors = [
   'Insufficient information|المعلومات غير كافية',
@@ -240,7 +240,7 @@ export const departments = [
       'Cases may enter several queues without a clear escalation owner.|قد تتوزع الحالات بين قوائم دون مسؤول واضح للتصعيد.',
     action:
       'Assign each complaint an owner and review overdue cases daily.|عيّن مسؤولًا لكل شكوى وراجع الحالات المتأخرة يوميًا.',
-    outcome: 'Shorten waiting times and reduce repeat contacts.|تقليل الانتظار وتكرار التواصل.',
+    outcome: 'Shorten waiting times and reduce repeat contacts.|تقليص وقت الانتظار والحد من تكرار الاستفسارات.',
     q: [
       'Resolve complaints within the promised time|حل الشكاوى في الموعد المحدد',
       'Track recurring reasons for complaints|تتبع أسباب الشكاوى المتكررة',

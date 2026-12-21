@@ -1,3 +1,5 @@
+import { saudiRoadmap } from './data/saudi-roadmap'
+import { percent } from './format'
 import variants from './data/industries.json'
 import { combined, type Lens } from './data/standards'
 import { departments as areas, industries, levels, type Translate } from './catalog'
@@ -295,7 +297,18 @@ export function trace(a: Assessment, id: string) {
     )
 }
 const mean = (v: number[]) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null)
-export const band = (score: number | null) => (score === null ? 0 : Math.round(score / 25) + 1)
+// Use the displayed integer for classification only. Department means stay unrounded.
+export const maturityBands = [0, 25, 50, 75, 90].map((min, i, cutoffs) => ({
+  min,
+  max: (cutoffs[i + 1] ?? 101) - 1,
+  rating: i + 1,
+  points: i * 25,
+  label: levels[i + 1],
+}))
+export function band(score: number | null) {
+  if (score === null) return 0
+  return maturityBands.find((b) => Math.round(score) <= b.max)?.rating ?? 5
+}
 export const val = (score: number | null) => (score === null ? '—' : String(Math.round(score)))
 export function analyze(a: Assessment) {
   const ids = questions(a)
@@ -335,6 +348,7 @@ export function analyze(a: Assessment) {
     const backed = rated.filter((x) => x.support).length
     return {
       d,
+      saudi: Boolean(a.saudi && a.demo),
       ...area,
       items,
       rated,
@@ -409,7 +423,15 @@ export function finding(r: Row, t: Translate) {
   }
   return t(w.question) + ' · ' + t(levels[w.rating]) + ' (' + w.rating + '/5)'
 }
+function saudiPhases(r: Row) {
+  if (!r.saudi || !r.weakest) return
+  if (r.weakest.id === '1.0' && !r.weakest.evidence.some((e) => e.metric === 0 && e.value === 60))
+    return
+  return saudiRoadmap[r.weakest.id]
+}
 export function recommendation(r: Row, t: Translate) {
+  const plan = saudiPhases(r)
+  if (plan) return t(plan[0])
   if (!r.weakest)
     return t(
       'Collect a rating and review a source record first.|ابدأ بتقييم الممارسة، ثم راجع السجل المرتبط بها.',
@@ -445,18 +467,10 @@ export function summary(a: Assessment, s: Results, t: Translate) {
     return t(
       'Rate at least one practice to identify priorities. Unrated practices do not affect maturity.|قيّم ممارسة واحدة على الأقل لتحديد الأولويات. لا تؤثر الممارسات غير المقيمة على النضج.',
     )
-  const best = [...s.ranked].sort((a, b) => b.score! - a.score!)[0],
-    r = s.gaps[0]
+  const r = s.gaps[0]
   const first = scoreFacts(s, t)
-  const margin = best.items.flatMap((i) => i.evidence).find((e) => e.metric === 2)
-  const financial = margin
-    ? t(
-        ` The reported operating margin is ${margin.value}%.| وبلغ هامش الربح التشغيلي ${margin.value}٪.`,
-      )
-    : ''
   return (
     first +
-    financial +
     ' ' +
     (r
       ? t(`Start with ${t(r.short)}. |الأولوية الآن لإدارة ${t(r.short)}. `) +
@@ -474,6 +488,8 @@ export const phases = [
   'Days 61–90|الأيام من 61 إلى 90',
 ]
 export function milestone(r: Row, k: number, t: Translate) {
+  const plan = saudiPhases(r)
+  if (plan) return t(plan[k])
   if (
     k > 0 &&
     (r.weakest?.id === '1.0' || r.weakest?.question === areas[r.d].q[0]) &&
@@ -499,6 +515,15 @@ export function taskKey(r: Row, k: number) {
 
 export function scoreFacts(s: Results, t: Translate) {
   if (s.score === null) return t('No rated departments.|لم تُقيّم أي إدارة.')
+  const margin = s.rows
+    .find((r) => r.d === 2)
+    ?.rated.flatMap((i) => i.evidence)
+    .find((e) => e.metric === 2)
+  const financial = margin
+    ? t(' The reported operating margin is | وبلغ هامش الربح التشغيلي ') +
+      percent(margin.value) +
+      '.'
+    : ''
   const top = Math.max(...s.ranked.map((r) => r.score!))
   const tied = s.ranked.filter((r) => r.score === top)
   const intro = t('Overall maturity |درجة النضج المؤسسي ') + val(s.score) + '/100. '
@@ -517,6 +542,7 @@ export function scoreFacts(s: Results, t: Translate) {
   return (
     intro +
     result +
+    financial +
     (s.confidence === 0
       ? t(
           ' Self-reported ratings await record verification.| التقييمات ذاتية وتحتاج إلى التحقق من السجلات.',
